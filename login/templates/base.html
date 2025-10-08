@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Iniciar sesión</title>
+  <link rel="shortcut icon" href="{% static 'img/cell.ico' %}" type="image/x-icon">
+  <!-- Tell the browser to be responsive to screen width -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="{% static 'css/ionicons.min.css' %}">
+  <!-- icheck bootstrap -->
+  <link rel="stylesheet" href="{% static 'css/icheck-bootstrap.min.css' %}">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="{% static 'css/adminlte.min.css' %}">
+  <!-- Google Font: Source Sans Pro -->
+  <link href="{% static 'css/css.css' %}" rel="stylesheet">
+</head>
+<body class="hold-transition login-page fondo" style="background-image: url('/static/img/fondo.jpg'); background-size: cover;">
+
+<!-- /.login-box -->
+{% block contenido %}
+    <!-- Aquí es donde se insertará el otro código -->
+{% endblock %}
+
+<!-- jQuery -->
+<script src="{% static 'js/jquery.min.js' %}"></script>
+<!-- Bootstrap 4 -->
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<!-- AdminLTE App -->
+<script src="{% static 'js/adminlte.min.js' %}"></script>
+<script src="{% static 'js/sweetalert2.all.min.js' %}"></script>
+{% if messages %}
+  {% for message in messages %}
+    <script>
+      document.addEventListener('DOMContentLoaded', (event)=>{
+        let messageType = "{{ message.tags }}";  // Obtén la etiqueta del mensaje
+        let messageIcon = 'info';
+
+        // Determina el ícono basado en la etiqueta del mensaje
+        if (messageType == 'error') {
+          messageIcon = 'error';
+        } else if (messageType == 'success') {
+          messageIcon = 'success';
+        }
+
+        Swal.fire({
+          title: 'Mensaje',
+          text: "{{ message }}",
+          icon: messageIcon,
+          confirmButtonText: 'OK',
+          position: 'center',
+          showConfirmButton: true,
+        })
+      })
+    </script>
+  {% endfor %}
+{% endif %}
+</body>
+</html>

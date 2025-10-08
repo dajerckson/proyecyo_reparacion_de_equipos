@@ -1,0 +1,168 @@
+{% extends 'base_consulta.html' %}
+{% load static %}
+
+{% block contenido %}
+
+<div class="content-wrapper" style="min-height: 1911.53px;">
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1>Ventas</h1>
+          </div>
+        </div>
+      </div></section>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="container">
+              <div class="card card-primary">
+                  <div class="card-header">
+                      <h3 class="card-title" style="margin-top: 10px;">Gráficas de Ventas</h3>
+                      <div class="card-tools">
+                        <form action="" method="post">
+                          {% csrf_token %}
+                          <div style="display: flex; flex-direction: row; align-items: baseline; margin-right: -80px;">
+                            <div style="margin-right: 10px;">
+                              <input type="date" name="date_begin" class="form-control" style="width:140px;">
+                            </div>               
+                            <div style="margin-right: 10px;">
+                              <input type="date" name="date_end" class="form-control" style="width:140px;">
+                            </div>  
+                            <div class="input-group input-group-sm" style="width: 150px;">
+                              <button type="submit" value="buscar" class="btn btn-default"><i>Buscar</i></button>
+                            </div>
+                          </div>
+                        </form>
+                      </div>
+                  </div>
+                  
+                  <div class="card-body">
+                      <div class="row">
+                        <div class="col-md-6">
+                          <div class="card card-primary">
+                            <div class="card-header"><h3 class="card-title">Ventas por Periodo</h3></div>
+                            <div class="card-body">
+                              <canvas id="salesChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="card card-primary">
+                            <div class="card-header"><h3 class="card-title">Top 10 Artículos Más Vendidos</h3></div>
+                            <div class="card-body">
+                              <canvas id="topItemsChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                  </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div></section>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Parse the JSON data from Django
+        const salesData = JSON.parse('{{ sales_data|escapejs }}');
+        const topItemsData = JSON.parse('{{ top_items_data|escapejs }}');
+
+        // Prepare data for the sales chart
+        const salesLabels = salesData.map(item => new Date(item.period).toLocaleDateString());
+        const salesValues = salesData.map(item => item.total_sales);
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+
+        const salesChart = new Chart(salesCtx, {
+            type: 'bar',
+            data: {
+                labels: salesLabels,
+                datasets: [{
+                    label: 'Cantidad de Ventas',
+                    data: salesValues,
+                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true }
+                },
+                plugins: {
+                    legend: { display: true },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) { label += ': '; }
+                                label += context.raw.toLocaleString();
+                                return label;
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    duration: 2000,
+                    easing: 'easeInOutQuad'
+                }
+            }
+        });
+
+        // Prepare data for the top items chart
+        const topItemsLabels = topItemsData.map(item => item.articulo);
+        const topItemsValues = topItemsData.map(item => item.cantidad_total);
+        const topItemsCtx = document.getElementById('topItemsChart').getContext('2d');
+
+        const topItemsChart = new Chart(topItemsCtx, {
+            type: 'pie',
+            data: {
+                labels: topItemsLabels,
+                datasets: [{
+                    label: 'Artículos Vendidos',
+                    data: topItemsValues,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.7)', 'rgba(54, 162, 235, 0.7)', 'rgba(255, 206, 86, 0.7)',
+                        'rgba(75, 192, 192, 0.7)', 'rgba(153, 102, 255, 0.7)', 'rgba(255, 159, 64, 0.7)',
+                        'rgba(199, 199, 199, 0.7)', 'rgba(83, 102, 255, 0.7)', 'rgba(102, 255, 159, 0.7)',
+                        'rgba(255, 102, 255, 0.7)'
+                    ],
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) { label += ': '; }
+                                label += context.parsed;
+                                return label;
+                            }
+                        }
+                    }
+                },
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 2000
+                }
+            }
+        });
+    });
+</script>
+
+{% endblock %}

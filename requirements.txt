@@ -1,0 +1,5 @@
+django
+django-seed
+reportlab
+python-dotenv
+requests

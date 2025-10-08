@@ -1,0 +1,340 @@
+
+
+/* Color variants */
+.card {
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+.card[class*="card-"]:not(.card-outline),
+.card[class*="text-bg-"]:not(.card-outline) {
+  border-top: 3px solid var(--lte-card-variant-bg);
+}
+
+.card[class*="card-"]:not(.card-outline) > .card-header,
+.card[class*="text-bg-"]:not(.card-outline) > .card-header {
+  color: var(--lte-card-variant-color);
+  background-color: var(--lte-card-variant-bg);
+}
+
+.card[class*="card-"]:not(.card-outline) > .card-header .btn-tool,
+.card[class*="text-bg-"]:not(.card-outline) > .card-header .btn-tool {
+  --bs-btn-color: rgba(var(--lte-card-variant-color-rgb), 0.8);
+  --bs-btn-hover-color: var(--lte-card-variant-color);
+}
+
+.card.card-outline {
+  border-top: 3px solid var(--lte-card-variant-bg);
+}
+
+.card.maximized-card {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  max-height: 100% !important;
+}
+
+.card.maximized-card.was-collapsed .card-body {
+  display: block !important;
+}
+
+.card.maximized-card .card-body {
+  overflow: auto;
+}
+
+.card.maximized-card [data-lte-toggle="card-collapse"] {
+  display: none;
+}
+
+.card.maximized-card [data-lte-icon="maximize"] {
+  display: none;
+}
+
+.card.maximized-card .card-header,
+.card.maximized-card .card-footer {
+  border-radius: 0 !important;
+}
+
+.card:not(.maximized-card) [data-lte-icon="minimize"] {
+  display: none;
+}
+
+/* collapsed mode */
+.card.collapsed-card [data-lte-icon="collapse"] {
+  display: none;
+}
+
+.card.collapsed-card .card-body,
+.card.collapsed-card .card-footer {
+  display: none;
+}
+
+.card:not(.collapsed-card) [data-lte-icon="expand"] {
+  display: none;
+}
+
+.card .nav.flex-column > li {
+  margin: 0;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.card .nav.flex-column > li:last-of-type {
+  border-bottom: 0;
+}
+
+/* fixed height to 300px */
+.card.height-control .card-body {
+  max-height: 300px;
+  overflow: auto;
+}
+
+.card .border-end {
+  border-right: 1px solid #dee2e6;
+}
+
+.card .border-start {
+  border-left: 1px solid #dee2e6;
+}
+
+.card.card-tabs:not(.card-outline) > .card-header {
+  border-bottom: 0;
+}
+
+.card.card-tabs:not(.card-outline) > .card-header .nav-item:first-child .nav-link {
+  border-left-color: transparent;
+}
+
+.card.card-tabs.card-outline .nav-item {
+  border-bottom: 0;
+}
+
+.card.card-tabs.card-outline .nav-item:first-child .nav-link {
+  margin-left: 0;
+  border-left: 0;
+}
+
+.card.card-tabs .card-tools {
+  margin: 0.3rem 0.5rem;
+}
+
+.card.card-tabs:not(.expanding-card).collapsed-card .card-header {
+  border-bottom: 0;
+}
+
+.card.card-tabs:not(.expanding-card).collapsed-card .card-header .nav-tabs {
+  border-bottom: 0;
+}
+
+.card.card-tabs:not(.expanding-card).collapsed-card .card-header .nav-tabs .nav-item {
+  margin-bottom: 0;
+}
+
+.card.card-tabs.expanding-card .card-header .nav-tabs .nav-item {
+  margin-bottom: -1px;
+}
+
+.card.card-outline-tabs {
+  border-top: 0;
+}
+
+.card.card-outline-tabs .card-header .nav-item:first-child .nav-link {
+  margin-left: 0;
+  border-left: 0;
+}
+
+.card.card-outline-tabs .card-header a {
+  text-decoration: none;
+  border-top: 3px solid transparent;
+}
+
+.card.card-outline-tabs .card-header a:hover {
+  border-top: 3px solid #dee2e6;
+}
+
+.card.card-outline-tabs .card-header a.active:hover {
+  margin-top: 0;
+}
+
+.card.card-outline-tabs .card-tools {
+  margin: 0.5rem 0.5rem 0.3rem;
+}
+
+.card.card-outline-tabs:not(.expanding-card).collapsed-card .card-header {
+  border-bottom: 0;
+}
+
+.card.card-outline-tabs:not(.expanding-card).collapsed-card .card-header .nav-tabs {
+  border-bottom: 0;
+}
+
+.card.card-outline-tabs:not(.expanding-card).collapsed-card .card-header .nav-tabs .nav-item {
+  margin-bottom: 0;
+}
+
+.card.card-outline-tabs.expanding-card .card-header .nav-tabs .nav-item {
+  margin-bottom: -1px;
+}
+
+/* Maximized Card Body Scroll fix */
+html.maximized-card {
+  overflow: hidden;
+}
+
+/* Add clearfix to header, body and footer */
+.card-header::before,
+.card-header::after,
+.card-body::before,
+.card-body::after,
+.card-footer::before,
+.card-footer::after {
+  display: table;
+  content: " ";
+}
+
+.card-header::after,
+.card-body::after,
+.card-footer::after {
+  clear: both;
+}
+
+/* Box header */
+.card-header {
+  position: relative;
+  padding: 0.625rem 1rem;
+  background-color: transparent;
+  border-bottom: 1px solid #dee2e6;
+  border-top-left-radius: 0.25rem;
+  border-top-right-radius: 0.25rem;
+}
+
+.collapsed-card .card-header {
+  border-bottom: 0;
+}
+
+.card-header > .card-tools {
+  float: right;
+  margin-right: -0.5rem;
+}
+
+.card-header > .card-tools .input-group,
+.card-header > .card-tools .nav,
+.card-header > .card-tools .pagination {
+  margin-top: -0.2rem;
+  margin-bottom: -0.2rem;
+}
+
+.card-header > .card-tools [data-bs-toggle="tooltip"] {
+  position: relative;
+}
+
+.card-title {
+  float: left;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* Box Tools Buttons */
+.btn-tool {
+  --bs-btn-padding-x: 0.5rem;
+  --bs-btn-padding-y: 0.25rem;
+  margin: -0.5rem 0;
+  font-size: 0.875rem;
+}
+
+.btn-tool:not(.btn-tool-custom) {
+  --bs-btn-color: var(--bs-tertiary-color);
+  --bs-btn-bg: transparent;
+  --bs-btn-box-shadow: none;
+  --bs-btn-hover-color: var(--bs-secondary-color);
+  --bs-btn-active-border-color: transparent;
+}
+
+/* Theme color variants - replaced SCSS loop with common classes */
+.card-primary,
+.bg-primary,
+.text-bg-primary {
+		background-color: #007bff;
+  --lte-card-variant-bg-rgb: 0, 123, 255;
+  color: 	white;
+  --lte-card-variant-color: #fff;
+  --lte-card-variant-color-rgb: 255, 255, 255;
+}
+
+.card-secondary,
+.bg-secondary,
+.text-bg-secondary {
+  --lte-card-variant-bg: #6c757d;
+  --lte-card-variant-bg-rgb: 108, 117, 125;
+  --lte-card-variant-color: #fff;
+  --lte-card-variant-color-rgb: 255, 255, 255;
+}
+
+.card-success,
+.bg-success,
+.text-bg-success {
+ 	background-color: #28a745;
+  --lte-card-variant-bg-rgb: 40, 167, 69;
+  --lte-card-variant-color: #fff;
+  --lte-card-variant-color-rgb: 255, 255, 255;
+}
+
+.card-danger,
+.bg-danger,
+.text-bg-danger {
+  	background-color: #dc3545;
+  	color: white;
+  --lte-card-variant-bg-rgb: 220, 53, 69;
+  --lte-card-variant-color: #fff;
+  --lte-card-variant-color-rgb: 255, 255, 255;
+}
+
+.card-warning,
+.bg-warning,
+.text-bg-warning {
+ 	background-color: #ffc107;
+  --lte-card-variant-bg-rgb: 255, 193, 7;
+  --lte-card-variant-color: #000;
+  --lte-card-variant-color-rgb: 0, 0, 0;
+  color: black;
+}
+
+.card-info,
+.bg-info,
+.text-bg-info {
+  background-color: #17a2b8;
+  --lte-card-variant-bg-rgb: 23, 162, 184;
+  --lte-card-variant-color: #fff;
+  --lte-card-variant-color-rgb: 255, 255, 255;
+}
+
+.card-light,
+.bg-light,
+.text-bg-light {
+ 	background-color: #f8f9fa;
+  --lte-card-variant-bg-rgb: 248, 249, 250;
+  --lte-card-variant-color: #000;
+  --lte-card-variant-color-rgb: 0, 0, 0;
+}
+
+.card-dark,
+.bg-dark,
+.text-bg-dark {
+  --lte-card-variant-bg: #343a40;
+  --lte-card-variant-bg-rgb: 52, 58, 64;
+  --lte-card-variant-color: #fff;
+  --lte-card-variant-color-rgb: 255, 255, 255;
+}
+
+/* Box Body */
+.card-body > .table {
+  margin-bottom: 0;
+}
+
+.card-body > .table > thead > tr > th,
+.card-body > .table > thead > tr > td {
+  border-top-width: 0;
+}
