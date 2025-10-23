@@ -8,7 +8,7 @@ from django.db.models import Sum
 from django.core.mail import EmailMessage
 from venta.models import Client, N_Recibo, T_Lista, Factura, Totales, Direccion_de_factura, Cliente_atendido
 from correo.models import Correo_enviado, Correo_no_enviado
-from configuracion.models import Impuesto, Dolar
+from configuracion.models import Impuesto, Dolar, TasaCambio
 from inventario.models import Inventario
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, Spacer, Image
 from reportlab.lib.styles import getSampleStyleSheet
@@ -19,6 +19,10 @@ import datetime
 import requests
 import io
 import os
+from django.http import JsonResponse
+import requests
+from bs4 import BeautifulSoup
+from decimal import Decimal
 
 
 # Create your views here.
@@ -45,6 +49,109 @@ def suma_total(request):
     total = T_Lista.objects.filter(n_recibo_id=last).aggregate(
         total=Sum('total'))['total']
     return total if total is not None else 0
+
+
+# NUEVA FUNCIÓN PARA OBTENER TASAS ACTUALIZADAS
+def obtener_tasas_para_venta(request):
+    """
+    Obtiene tasas actualizadas para usar en el módulo de ventas
+    """
+    try:
+        # Intentar actualizar tasas automáticamente al iniciar venta
+        actualizar_tasas_automatico()
+    except:
+        # Si falla, usar las tasas existentes
+        pass
+    
+    # Obtener tasas actuales
+    tasas = TasaCambio.objects.all()
+    iva = Impuesto.objects.first()
+    
+    return {
+        'tasas': tasas,
+        'iva': iva
+    }
+
+
+# NUEVA FUNCIÓN PARA ACTUALIZAR TASAS AUTOMÁTICAMENTE
+def actualizar_tasas_automatico():
+    """
+    Función para actualizar tasas automáticamente desde el BCV
+    """
+    try:
+        url = "https://www.bcv.org.ve/tasas-informativas-sistema-bancario"
+        headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        }
+        
+        response = requests.get(url, headers=headers, timeout=10)
+        response.raise_for_status()
+        
+        soup = BeautifulSoup(response.content, 'html.parser')
+        
+        # Mapeo de monedas a buscar en la página del BCV
+        monedas_bcv = {
+            'USD': 'dólar',
+            'EUR': 'euro', 
+            'CNY': 'yuan',
+            'TRY': 'lira',
+            'RUB': 'rublo'
+        }
+        
+        # Buscar las tasas en la página
+        tasas_actualizadas = []
+        
+        for codigo, nombre in monedas_bcv.items():
+            try:
+                # Buscar elemento que contenga el nombre de la moneda
+                elemento = soup.find(text=lambda t: nombre in t.lower() if t else False)
+                if elemento:
+                    # Buscar el valor numérico cercano
+                    parent = elemento.find_parent()
+                    if parent:
+                        texto_completo = parent.get_text()
+                        # Extraer número (simplificado)
+                        import re
+                        numeros = re.findall(r'[\d,]+', texto_completo)
+                        if numeros:
+                            valor_str = numeros[0].replace(',', '.')
+                            try:
+                                valor = Decimal(valor_str)
+                                tasas_actualizadas.append((codigo, valor))
+                            except:
+                                continue
+            except:
+                continue
+        
+        # Actualizar tasas en la base de datos
+        for codigo, nuevo_valor in tasas_actualizadas:
+            tasa, created = TasaCambio.objects.get_or_create(moneda=codigo)
+            if tasa.valor != nuevo_valor:
+                tasa.valor_anterior = tasa.valor
+                tasa.valor = nuevo_valor
+                
+                # Asignar íconos
+                iconos = {
+                    'USD': 'fas fa-dollar-sign',
+                    'EUR': 'fas fa-euro-sign',
+                    'CNY': 'fas fa-yen-sign',
+                    'TRY': 'fas fa-lira-sign',
+                    'RUB': 'fas fa-ruble-sign',
+                    'PETRO': 'fas fa-gas-pump'
+                }
+                tasa.icono = iconos.get(codigo, 'fas fa-money-bill-wave')
+                tasa.save()
+        
+        # Actualizar Petro (valor fijo o de otra fuente)
+        petro, created = TasaCambio.objects.get_or_create(moneda='PETRO')
+        # Aquí puedes agregar la lógica para obtener el valor del Petro
+        
+        return True, "Tasas actualizadas correctamente"
+        
+    except requests.RequestException as e:
+        return False, f"Error de conexión: {str(e)}"
+    except Exception as e:
+        return False, f"Error al actualizar tasas: {str(e)}"
 
 
 @admin_required
@@ -129,7 +236,27 @@ def facturar_cliente(request):
     contexto_dict = contexto(request)
     cliente = contexto_dict['cliente']
     cedula = contexto_dict['cedula']
-    return render(request, 'venta/facturar_cliente.html', {'username': request.user.username, 'user_type': request.user.user_type, 'inventario': page_obj, 'lista': registro, 'sub_total': sub_total, 'nombre_iva': nombre_iva, 'iva': iva, 'total': total, 'is_active': is_active, 'dolar_is_active': dolar_is_active, 'dolar': total_dolar, 'cliente': cliente, 'cedula': cedula})
+    
+    # OBTENER TASAS ACTUALIZADAS PARA LA VENTA
+    tasas_data = obtener_tasas_para_venta(request)
+    
+    return render(request, 'venta/facturar_cliente.html', {
+        'username': request.user.username, 
+        'user_type': request.user.user_type, 
+        'inventario': page_obj, 
+        'lista': registro, 
+        'sub_total': sub_total, 
+        'nombre_iva': nombre_iva, 
+        'iva': iva, 
+        'total': total, 
+        'is_active': is_active, 
+        'dolar_is_active': dolar_is_active, 
+        'dolar': total_dolar, 
+        'cliente': cliente, 
+        'cedula': cedula,
+        'tasas': tasas_data['tasas'],  # NUEVO: Tasas para mostrar en venta
+        'iva_config': tasas_data['iva']  # NUEVO: Configuración de IVA
+    })
 
 
 @admin_required
@@ -438,11 +565,14 @@ def send_email(request):
 
 @admin_required
 def facturar(request):
-    registrar_factura(request)
     registrar_totales(request)
     restar_inventario(request)
     direccion = some_view(request)
     send_email(request)
     limpiar_compra(request)
     sumar_n_recibo()
-    return render(request, 'venta/ver_factura.html', {'username': request.user.username, 'user_type': request.user.user_type, 'direccion': direccion})
+    return render(request, 'venta/ver_factura.html', {
+        'username': request.user.username, 
+        'user_type': request.user.user_type,
+        'direccion': direccion
+    })

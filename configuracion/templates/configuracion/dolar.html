@@ -1,0 +1,79 @@
+{% extends 'base_configuracion.html' %}
+{% load static %}
+
+{% block contenido %}
+
+<div class="content-wrapper">
+  <!-- Content Header (Page header) -->
+  <section class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1>Configuración - Moneda</h1>
+        </div>
+      </div>
+    </div><!-- /.container-fluid -->
+  </section>
+
+  <!-- Main content -->
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
+        <!-- left column -->
+        <div class="col-md-12">
+          <!-- general form elements -->
+          <div class="card card-primary">
+            <div class="card-header">
+              <h3 class="card-title">Moneda</h3>
+            </div>
+            <!-- /.card-header -->
+            {% for moneda in dolar %}
+            <!-- form start -->
+            <form method="POST" action="{% url 'actualizar_dolar' %}">
+              {% csrf_token %}
+              <div class="card-body">
+                <div class="row">
+                  {% if moneda.is_active %}
+                  <div class="col-3">
+                    <label>Moneda</label>
+                    <input type="text" class="form-control" name="moneda" value="{{ moneda.moneda }}" placeholder="Moneda" required autofocus>
+                  </div>
+                  <div class="col-3">
+                    <label>Valor</label>
+                    <input type="number" step="any" class="form-control" name="valor" value="{{ moneda.valor }}" placeholder="Valor" required>
+                  </div>
+                  {% else %}
+                  <div class="col-3">
+                    <label>Moneda</label>
+                    <input type="text" class="form-control" value="{{ moneda.moneda }}" placeholder="Moneda" disabled>
+                  </div>
+                  <div class="col-3">
+                    <label>Valor</label>
+                    <input type="number" class="form-control" value="{{ moneda.valor }}" placeholder="Valor" disabled>
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+              <!-- /.card-body -->
+              
+              <div class="card-footer">
+                {% if moneda.is_active %}
+                <button type="submit" class="btn btn-primary">Actualizar</button>
+                <a href="{% url 'desactivar_dolar' %}" class="btn btn-danger">Desactivar</a>
+                {% else %}
+                <a href="{% url 'activar_dolar' %}" class="btn btn-primary">Activar</a>
+                {% endif %}
+              </div>
+            </form>
+            {% endfor %}
+          </div>
+          <!-- /.card -->
+        </div>
+      </div>
+      <!-- /.row -->
+    </div><!-- /.container-fluid -->
+  </section>
+  <!-- /.content -->
+</div>
+
+{% endblock %}

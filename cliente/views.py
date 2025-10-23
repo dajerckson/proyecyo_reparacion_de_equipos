@@ -15,12 +15,17 @@ def registrar_cliente(request):
         nombre = request.POST['nombre']
         email = request.POST['email']
 
+        # Validar longitud de la cédula
+        if len(cedula) < 6:  # Puedes ajustar este número según tus requisitos
+            messages.error(request, 'La cédula debe tener al menos 6 dígitos.')
+            return redirect('registrar_cliente')
+        
         if Client.objects.filter(cedula=cedula).exists():
-            messages.error(request, 'Cédula ya exite.')
+            messages.error(request, 'Cédula ya existe.')
             return redirect('registrar_cliente')
         elif Client.objects.filter(email=email).exists():
             messages.error(
-                request, 'Correo electronico le pertenece a otro cliente.')
+                request, 'Correo electrónico le pertenece a otro cliente.')
             return redirect('registrar_cliente')
 
         nuevo_cliente = Client(cedula=cedula, username=nombre, email=email)

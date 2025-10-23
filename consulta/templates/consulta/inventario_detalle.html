@@ -1,0 +1,119 @@
+{% extends 'base_consulta.html' %}
+
+{% block contenido %}
+<div class="content-wrapper">
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1>Inventario Detallado</h1>
+          </div>
+          <div class="col-sm-6">
+            <div class="float-right">
+              <a href="/consulta/consultar_dashboard/" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Resumen por Categorías</h3>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  {% for categoria in categorias %}
+                  <div class="col-md-3 col-sm-6">
+                    <div class="info-box">
+                      <span class="info-box-icon bg-info"><i class="fas fa-box"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text">{{ categoria.nombre }}</span>
+                        <span class="info-box-number">{{ categoria.total }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Productos en Inventario</h3>
+                <div class="card-tools">
+                  <div class="input-group input-group-sm" style="width: 150px;">
+                    <input type="text" name="table_search" class="form-control float-right" placeholder="Buscar...">
+                    <div class="input-group-append">
+                      <button type="submit" class="btn btn-default">
+                        <i class="fas fa-search"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-body table-responsive p-0">
+                <table class="table table-hover text-nowrap">
+                  <thead>
+                    <tr>
+                      <th>Código</th>
+                      <th>Artículo</th>
+                      <th>Marca</th>
+                      <th>Modelo</th>
+                      <th>Categoría</th>
+                      <th>Cantidad</th>
+                      <th>Costo</th>
+                      <th>Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in inventario %}
+                    <tr>
+                      <td>{{ item.codigo }}</td>
+                      <td>{{ item.articulo }}</td>
+                      <td>{{ item.marca }}</td>
+                      <td>{{ item.modelo }}</td>
+                      <td>
+                        <span class="badge badge-info">{{ item.categoria }}</span>
+                      </td>
+                      <td>
+                        <span class="badge {% if item.cantidad > 10 %}badge-success{% elif item.cantidad > 0 %}badge-warning{% else %}badge-danger{% endif %}">
+                          {{ item.cantidad }}
+                        </span>
+                      </td>
+                      <td>${{ item.costo }}</td>
+                      <td>
+                        {% if item.cantidad > 10 %}
+                        <span class="badge badge-success">Disponible</span>
+                        {% elif item.cantidad > 0 %}
+                        <span class="badge badge-warning">Bajo Stock</span>
+                        {% else %}
+                        <span class="badge badge-danger">Agotado</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                      <td colspan="8" class="text-center">No hay productos en inventario</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+{% endblock %}

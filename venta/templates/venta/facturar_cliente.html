@@ -11,11 +11,82 @@
         <div class="col-sm-6">
           <h1>Venta</h1>
         </div>
+        <div class="col-sm-6">
+          <div class="float-right">
+            <button id="btn-actualizar-tasas-venta" class="btn btn-info btn-sm">
+              <i class="fas fa-sync-alt"></i> Actualizar Tasas
+            </button>
+          </div>
+        </div>
       </div>
     </div><!-- /.container-fluid -->
   </section>
 
-  <!-- Main content -->
+  <!-- Sección de Tasas de Cambio -->
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-12">
+          <div class="card card-info">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-exchange-alt"></i> Tasas de Cambio Actuales
+              </h3>
+              <div class="card-tools">
+                <span id="ultima-actualizacion-venta" class="badge badge-light">
+                  Actualizado: Cargando...
+                </span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                  <thead class="thead-dark">
+                    <tr>
+                      <th>Moneda</th>
+                      <th>Valor</th>
+                      <th>Variación</th>
+                      <th>Tendencia</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tabla-tasas-venta">
+                    {% for tasa in tasas %}
+                    <tr>
+                      <td>
+                        <i class="{{ tasa.icono }} mr-2"></i>
+                        <strong>{{ tasa.get_moneda_display }}</strong>
+                      </td>
+                      <td>
+                        <span class="h6">{{ tasa.valor }}</span>
+                      </td>
+                      <td class="{% if tasa.tendencia == 'sube' %}text-success{% elif tasa.tendencia == 'baja' %}text-danger{% else %}text-secondary{% endif %}">
+                        {% if tasa.tendencia == 'sube' %}
+                          <i class="fas fa-arrow-up"></i>
+                        {% elif tasa.tendencia == 'baja' %}
+                          <i class="fas fa-arrow-down"></i>
+                        {% else %}
+                          <i class="fas fa-minus"></i>
+                        {% endif %}
+                        {{ tasa.variacion|floatformat:2 }}%
+                      </td>
+                      <td>
+                        <span class="badge {% if tasa.tendencia == 'sube' %}badge-success{% elif tasa.tendencia == 'baja' %}badge-danger{% else %}badge-secondary{% endif %}">
+                          {{ tasa.tendencia }}
+                        </span>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Resto del contenido existente -->
   <section class="content">
     <div class="container-fluid">
       <div class="row">
@@ -25,7 +96,7 @@
               <h3 class="card-title" style="margin-top: 10px;">Inventario</h3>
 
               <div class="card-tools">
-                <form action="{% url 'facturar_cliente' %}" method="post">
+                <form action="{% url 'facturar_cliente' %}" id="formulario" method="post">
                   {% csrf_token %}
                   <div style="display: flex; flex-direction: row; align-items: baseline;">
                     <div style="margin-right: 10px;">
@@ -120,7 +191,6 @@
       <!-- /.row -->
     </div><!-- /.container-fluid -->
   </section>
-  <!-- /.content -->
 
   <section class="content">
     <div class="container-fluid">
@@ -226,4 +296,101 @@
 
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Botón para actualizar tasas en venta
+    $('#btn-actualizar-tasas-venta').click(function() {
+        $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Actualizando...');
+        
+        $.ajax({
+            url: '/configuracion/tasas/api/',
+            type: 'GET',
+            success: function(data) {
+                // Actualizar la tabla de tasas
+                let tbody = $('#tabla-tasas-venta');
+                tbody.empty();
+                
+                data.tasas.forEach(function(tasa) {
+                    let variacionClass = '';
+                    let iconoTendencia = '';
+                    
+                    if (tasa.tendencia === 'sube') {
+                        variacionClass = 'text-success';
+                        iconoTendencia = '<i class="fas fa-arrow-up"></i>';
+                    } else if (tasa.tendencia === 'baja') {
+                        variacionClass = 'text-danger';
+                        iconoTendencia = '<i class="fas fa-arrow-down"></i>';
+                    } else {
+                        variacionClass = 'text-secondary';
+                        iconoTendencia = '<i class="fas fa-minus"></i>';
+                    }
+                    
+                    let fila = `
+                        <tr>
+                            <td>
+                                <i class="${tasa.icono} mr-2"></i>
+                                <strong>${tasa.nombre}</strong>
+                            </td>
+                            <td>
+                                <span class="h6">${parseFloat(tasa.valor).toLocaleString('es-VE')}</span>
+                            </td>
+                            <td class="${variacionClass}">
+                                ${iconoTendencia} ${Math.abs(tasa.variacion).toFixed(2)}%
+                            </td>
+                            <td>
+                                <span class="badge ${tasa.tendencia === 'sube' ? 'badge-success' : tasa.tendencia === 'baja' ? 'badge-danger' : 'badge-secondary'}">
+                                    ${tasa.tendencia}
+                                </span>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.append(fila);
+                });
+                
+                // Actualizar timestamp
+                if (data.tasas.length > 0) {
+                    $('#ultima-actualizacion-venta').text('Actualizado: ' + data.tasas[0].fecha_actualizacion);
+                }
+                
+                // Mostrar notificación de cambios
+                data.tasas.forEach(function(tasa) {
+                    if (Math.abs(tasa.variacion) > 1) {
+                        Swal.fire({
+                            title: 'Cambio en Tasas',
+                            text: `${tasa.nombre} ${tasa.tendencia} ${Math.abs(tasa.variacion).toFixed(2)}%`,
+                            icon: tasa.tendencia === 'sube' ? 'info' : 'warning',
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 3000
+                        });
+                    }
+                });
+            },
+            error: function() {
+                Swal.fire({
+                    title: 'Error',
+                    text: 'No se pudieron actualizar las tasas',
+                    icon: 'error',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            },
+            complete: function() {
+                $('#btn-actualizar-tasas-venta').prop('disabled', false).html('<i class="fas fa-sync-alt"></i> Actualizar Tasas');
+            }
+        });
+    });
+    
+    // Actualizar tasas automáticamente cada 5 minutos
+    setInterval(function() {
+        $('#btn-actualizar-tasas-venta').click();
+    }, 300000);
+});
+</script>
 {% endblock %}

@@ -1,463 +1,641 @@
 {% extends 'base_consulta.html' %}
 
 {% block contenido %}
-
-
-
-
 <div class="content-wrapper">
-    <!-- Content Header (Page header) -->
     <section class="content-header">
       <div class="container-fluid">
         <div class="row mb-2">
           <div class="col-sm-6">
             <h1>Dashboard</h1>
           </div>
+          <div class="col-sm-6">
+            <div class="float-right">
+              <!-- Filtros de fecha -->
+              <form method="GET" class="form-inline">
+                <select name="fecha_filtro" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
+                  <option value="mes_actual" {% if fecha_filtro == 'mes_actual' %}selected{% endif %}>Mes Actual</option>
+                  <option value="mes_anterior" {% if fecha_filtro == 'mes_anterior' %}selected{% endif %}>Mes Anterior</option>
+                  <option value="año_actual" {% if fecha_filtro == 'año_actual' %}selected{% endif %}>Año Actual</option>
+                  <option value="año_anterior" {% if fecha_filtro == 'año_anterior' %}selected{% endif %}>Año Anterior</option>
+                  <option value="personalizado" {% if fecha_filtro == 'personalizado' %}selected{% endif %}>Personalizado</option>
+                </select>
+                
+                {% if fecha_filtro == 'personalizado' %}
+                <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}" class="form-control form-control-sm mr-2" placeholder="Desde">
+                <input type="date" name="fecha_fin" value="{{ fecha_fin }}" class="form-control form-control-sm mr-2" placeholder="Hasta">
+                <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+                {% endif %}
+                
+                {% if not comparar %}
+                <input type="hidden" name="comparar" value="true">
+                <button type="submit" class="btn btn-info btn-sm ml-2">
+                  <i class="fas fa-chart-line"></i> Comparar
+                </button>
+                {% else %}
+                <a href="?fecha_filtro={{ fecha_filtro }}" class="btn btn-secondary btn-sm ml-2">
+                  <i class="fas fa-times"></i> Quitar Comparación
+                </a>
+                {% endif %}
+              </form>
+            </div>
+          </div>
         </div>
-      </div><!-- /.container-fluid -->
+      </div>
     </section>
   
-    <!-- Main content -->
     <section class="content">
       <div class="container-fluid">
-           <div class="row">
-              <!--begin::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 1-->
-                <div class="small-box text-bg-primary">
-                  <div class="inner">
-                    <h3>150</h3>
-
-                    <p>New Orders</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M2.25 2.25a.75.75 0 000 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 00-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 000-1.5H5.378A2.25 2.25 0 017.5 15h11.218a.75.75 0 00.674-.421 60.358 60.358 0 002.96-7.228.75.75 0 00-.525-.965A60.864 60.864 0 005.68 4.509l-.232-.867A1.875 1.875 0 003.636 2.25H2.25zM3.75 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zM16.5 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 1-->
+        <!-- Widgets de Estadísticas -->
+        <div class="row">
+          <div class="col-lg-3 col-6">
+            <div class="small-box text-bg-primary">
+              <div class="inner">
+                <h3>{{ nuevos_pedidos }}</h3>
+                <p>New Orders</p>
               </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 2-->
-                <div class="small-box text-bg-success">
-                  <div class="inner">
-                    <h3>53<sup class="fs-5">%</sup></h3>
-
-                    <p>Bounce Rate</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 01-1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 013 19.875v-6.75z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 2-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 3-->
-                <div class="small-box text-bg-warning">
-                  <div class="inner">
-                    <h3>44</h3>
-
-                    <p>User Registrations</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M6.25 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM3.25 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM19.75 7.5a.75.75 0 00-1.5 0v2.25H16a.75.75 0 000 1.5h2.25v2.25a.75.75 0 001.5 0v-2.25H22a.75.75 0 000-1.5h-2.25V7.5z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 3-->
-              </div>
-              <!--end::Col-->
-              <div class="col-lg-3 col-6">
-                <!--begin::Small Box Widget 4-->
-                <div class="small-box text-bg-danger">
-                  <div class="inner">
-                    <h3>65</h3>
-
-                    <p>Unique Visitors</p>
-                  </div>
-                  <svg
-                    class="small-box-icon"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                    aria-hidden="true"
-                  >
-                    <path
-                      clip-rule="evenodd"
-                      fill-rule="evenodd"
-                      d="M2.25 13.5a8.25 8.25 0 018.25-8.25.75.75 0 01.75.75v6.75H18a.75.75 0 01.75.75 8.25 8.25 0 01-16.5 0z"
-                    ></path>
-                    <path
-                      clip-rule="evenodd"
-                      fill-rule="evenodd"
-                      d="M12.75 3a.75.75 0 01.75-.75 8.25 8.25 0 018.25 8.25.75.75 0 01-.75.75h-7.5a.75.75 0 01-.75-.75V3z"
-                    ></path>
-                  </svg>
-                  <a
-                    href="#"
-                    class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover"
-                  >
-                    More info <i class="bi bi-link-45deg"></i>
-                  </a>
-                </div>
-                <!--end::Small Box Widget 4-->
-              </div>
-              <!--end::Col-->
+              <svg class="small-box-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M2.25 2.25a.75.75 0 000 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 00-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 000-1.5H5.378A2.25 2.25 0 017.5 15h11.218a.75.75 0 00.674-.421 60.358 60.358 0 002.96-7.228.75.75 0 00-.525-.965A60.864 60.864 0 005.68 4.509l-.232-.867A1.875 1.875 0 003.636 2.25H2.25zM3.75 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zM16.5 20.25a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z"></path>
+              </svg>
+              <a href="/reparacion/" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
             </div>
-            <!--end::Row-->
-            <!--begin::Row-->
-            <div class="row">
-              <!-- Start col -->
-              <div class="col-lg-7 connectedSortable">
-                <div class="card mb-4">
-                  <div class="card-header">
-                    <h3 class="card-title">Sales Value</h3>
-                  </div>
+          </div>
 
-                  <div class="card-body">
-                    <div id="revenue-chart"></div>
+          <div class="col-lg-3 col-6">
+            <div class="small-box text-bg-success">
+              <div class="inner">
+                <h3>{{ ventas_mes_actual }}</h3>
+                <p>Ventas del Mes Actual</p>
+                <small>Período: {{ fecha_inicio_display }} - {{ fecha_fin_display }}</small>
+              </div>
+              <svg class="small-box-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 01-1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 013 19.875v-6.75z"></path>
+              </svg>
+              <a href="/consulta/consultar_venta/" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-6">
+            <div class="small-box text-bg-warning">
+              <div class="inner">
+                <h3>{{ numero_clientes }}</h3>
+                <p>Clientes Registrados</p>
+              </div>
+              <svg class="small-box-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M6.25 6.375a4.125 4.125 0 118.25 0 4.125 4.125 0 01-8.25 0zM3.25 19.125a7.125 7.125 0 0114.25 0v.003l-.001.119a.75.75 0 01-.363.63 13.067 13.067 0 01-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 01-.364-.63l-.001-.122zM19.75 7.5a.75.75 0 00-1.5 0v2.25H16a.75.75 0 000 1.5h2.25v2.25a.75.75 0 001.5 0v-2.25H22a.75.75 0 000-1.5h-2.25V7.5z"></path>
+              </svg>
+              <a href="/consulta/consultar_cliente/" class="small-box-footer link-dark link-underline-opacity-0 link-underline-opacity-50-hover">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="col-lg-3 col-6">
+            <div class="small-box text-bg-danger">
+              <div class="inner">
+                <h3>{{ productos_en_inventario }}</h3>
+                <p>Productos en Inventario</p>
+              </div>
+              <svg class="small-box-icon" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path clip-rule="evenodd" fill-rule="evenodd" d="M2.25 13.5a8.25 8.25 0 018.25-8.25.75.75 0 01.75.75v6.75H18a.75.75 0 01.75.75 8.25 8.25 0 01-16.5 0z"></path>
+                <path clip-rule="evenodd" fill-rule="evenodd" d="M12.75 3a.75.75 0 01.75-.75 8.25 8.25 0 018.25 8.25.75.75 0 01-.75.75h-7.5a.75.75 0 01-.75-.75V3z"></path>
+              </svg>
+              <a href="/consulta/consultar_inventario/" class="small-box-footer link-light link-underline-opacity-0 link-underline-opacity-50-hover">
+                More info <i class="bi bi-link-45deg"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {% if datos_comparacion %}
+        <!-- Sección de Comparación -->
+        <div class="row">
+          <div class="col-md-12">
+            <div class="card card-info">
+              <div class="card-header">
+                <h3 class="card-title">Comparación de Períodos</h3>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="info-box bg-gradient-info">
+                      <span class="info-box-icon"><i class="fas fa-calendar-alt"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text">Período Actual</span>
+                        <span class="info-box-number">{{ total_ventas_periodo }}</span>
+                        <span class="info-box-text">{{ fecha_inicio_display }} - {{ fecha_fin_display }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="info-box bg-gradient-secondary">
+                      <span class="info-box-icon"><i class="fas fa-calendar-check"></i></span>
+                      <div class="info-box-content">
+                        <span class="info-box-text">Período Anterior</span>
+                        <span class="info-box-number">{{ datos_comparacion.total_ventas }}</span>
+                        <span class="info-box-text">{{ datos_comparacion.fecha_inicio|date:"d/m/Y" }} - {{ datos_comparacion.fecha_final|date:"d/m/Y" }}</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <!-- /.card -->
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
 
-                <!-- DIRECT CHAT -->
-                <div class="card direct-chat direct-chat-primary mb-4">
-                  <div class="card-header">
-                    <h3 class="card-title">Direct Chat</h3>
-
-                    <div class="card-tools">
-                      <span title="3 New Messages" class="badge text-bg-primary"> 3 </span>
-                      <button type="button" class="btn btn-tool" data-lte-toggle="card-collapse">
-                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-tool"
-                        title="Contacts"
-                        data-lte-toggle="chat-pane"
-                      >
-                        <i class="bi bi-chat-text-fill"></i>
-                      </button>
-                      <button type="button" class="btn btn-tool" data-lte-toggle="card-remove">
-                        <i class="bi bi-x-lg"></i>
-                      </button>
+        <!-- Sección de Comparación de Gráficos 3D -->
+        {% if grafico_comparacion_barras and grafico_comparacion_circular %}
+        <div class="row mt-4">
+          <div class="col-md-12">
+            <div class="card card-warning">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="fas fa-chart-line mr-2"></i>
+                  Comparación de Gráficos 3D - Período Anterior vs Actual
+                </h3>
+                <div class="card-tools">
+                  <span class="badge badge-warning">Vista Comparativa</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <h5 class="text-center text-success">
+                      <i class="fas fa-calendar-check mr-2"></i>
+                      Período Actual
+                    </h5>
+                    <div class="chart-container-3d">
+                      <img src="data:image/png;base64,{{ grafico_barras_3d }}" 
+                           alt="Gráfico Actual" 
+                           class="img-fluid chart-3d"
+                           data-type="barras-actual"
+                           data-periodo="{{ periodo_display }}"
+                           data-src="data:image/png;base64,{{ grafico_barras_3d }}">
+                      <div class="chart-tooltip">Período Actual - Haz clic para ampliar</div>
                     </div>
                   </div>
-                  <!-- /.card-header -->
-                  <div class="card-body">
-                    <!-- Conversations are loaded here -->
-                    <div class="direct-chat-messages">
-                      <!-- Message. Default to the start -->
-                      <div class="direct-chat-msg">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-start"> Alexander Pierce </span>
-                          <span class="direct-chat-timestamp float-end"> 23 Jan 2:00 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user1-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">
-                          Is this template really for free? That's unbelievable!
-                        </div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
-
-                      <!-- Message to the end -->
-                      <div class="direct-chat-msg end">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-end"> Sarah Bullock </span>
-                          <span class="direct-chat-timestamp float-start"> 23 Jan 2:05 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user3-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">You better believe it!</div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
-
-                      <!-- Message. Default to the start -->
-                      <div class="direct-chat-msg">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-start"> Alexander Pierce </span>
-                          <span class="direct-chat-timestamp float-end"> 23 Jan 5:37 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user1-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">
-                          Working with AdminLTE on a great new app! Wanna join?
-                        </div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
-
-                      <!-- Message to the end -->
-                      <div class="direct-chat-msg end">
-                        <div class="direct-chat-infos clearfix">
-                          <span class="direct-chat-name float-end"> Sarah Bullock </span>
-                          <span class="direct-chat-timestamp float-start"> 23 Jan 6:10 pm </span>
-                        </div>
-                        <!-- /.direct-chat-infos -->
-                        <img
-                          class="direct-chat-img"
-                          src="./assets/img/user3-128x128.jpg"
-                          alt="message user image"
-                        />
-                        <!-- /.direct-chat-img -->
-                        <div class="direct-chat-text">I would love to.</div>
-                        <!-- /.direct-chat-text -->
-                      </div>
-                      <!-- /.direct-chat-msg -->
+                  <div class="col-md-6">
+                    <h5 class="text-center text-info">
+                      <i class="fas fa-calendar-alt mr-2"></i>
+                      Período Anterior
+                    </h5>
+                    <div class="chart-container-3d">
+                      <img src="data:image/png;base64,{{ grafico_comparacion_barras }}" 
+                           alt="Gráfico Anterior" 
+                           class="img-fluid chart-3d"
+                           data-type="barras-anterior"
+                           data-periodo="{{ datos_comparacion.periodo_display }}"
+                           data-src="data:image/png;base64,{{ grafico_comparacion_barras }}">
+                      <div class="chart-tooltip">Período Anterior - Haz clic para ampliar</div>
                     </div>
-                    <!-- /.direct-chat-messages-->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
 
-                    <!-- Contacts are loaded here -->
-                    <div class="direct-chat-contacts">
-                      <ul class="contacts-list">
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user1-128x128.jpg"
-                              alt="User Avatar"
-                            />
+        <!-- Gráficos 3D Interactivos -->
+        <div class="row">
+          <div class="col-md-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="fas fa-chart-bar mr-2"></i>
+                  Gráficos 3D Interactivos 
+                  {% if periodo_display %}- {{ periodo_display }}{% endif %}
+                </h3>
+                <div class="card-tools">
+                  <span class="badge badge-primary">Total Ventas: {{ total_ventas_periodo }}</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="chart-container-3d" id="barChart3DContainer">
+                      <img src="data:image/png;base64,{{ grafico_barras_3d }}" 
+                           alt="Gráfico de Barras 3D" 
+                           class="img-fluid chart-3d"
+                           id="barChart3D"
+                           data-type="barras"
+                           data-periodo="{{ periodo_display }}"
+                           data-src="data:image/png;base64,{{ grafico_barras_3d }}">
+                      <div class="chart-tooltip">
+                        <i class="fas fa-mouse-pointer mr-1"></i>
+                        Haz clic para ampliar - Pasa el cursor para detalles
+                      </div>
+                      <div class="chart-info">
+                        <small class="text-muted">
+                          <i class="fas fa-info-circle mr-1"></i>
+                          Las barras muestran los productos más vendidos
+                        </small>
+                      </div>
+                    </div>
+                  </div>
 
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Count Dracula
-                                <small class="contacts-list-date float-end"> 2/28/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> How have you been? I was... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user7-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Sarah Doe
-                                <small class="contacts-list-date float-end"> 2/23/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> I will be waiting for... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user3-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Nadia Jolie
-                                <small class="contacts-list-date float-end"> 2/20/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> I'll call you back at... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user5-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Nora S. Vans
-                                <small class="contacts-list-date float-end"> 2/10/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> Where is your new... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user6-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                John K.
-                                <small class="contacts-list-date float-end"> 1/27/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> Can I take a look at... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
-                        <li>
-                          <a href="#">
-                            <img
-                              class="contacts-list-img"
-                              src="./assets/img/user8-128x128.jpg"
-                              alt="User Avatar"
-                            />
-
-                            <div class="contacts-list-info">
-                              <span class="contacts-list-name">
-                                Kenneth M.
-                                <small class="contacts-list-date float-end"> 1/4/2023 </small>
-                              </span>
-                              <span class="contacts-list-msg"> Never mind I found... </span>
-                            </div>
-                            <!-- /.contacts-list-info -->
-                          </a>
-                        </li>
-                        <!-- End Contact Item -->
+                  <div class="col-md-6">
+                    <div class="chart-container-3d" id="pieChart3DContainer">
+                      <img src="data:image/png;base64,{{ grafico_circular_3d }}" 
+                           alt="Gráfico Circular 3D" 
+                           class="img-fluid chart-3d"
+                           id="pieChart3D"
+                           data-type="circular"
+                           data-periodo="{{ periodo_display }}"
+                           data-src="data:image/png;base64,{{ grafico_circular_3d }}">
+                      <div class="chart-tooltip">
+                        <i class="fas fa-mouse-pointer mr-1"></i>
+                        Haz clic para ampliar - Distribución porcentual
+                      </div>
+                      <div class="chart-info">
+                        <small class="text-muted">
+                          <i class="fas fa-info-circle mr-1"></i>
+                          Los porcentajes muestran la distribución de ventas
+                        </small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Información adicional -->
+                <div class="row mt-3">
+                  <div class="col-12">
+                    <div class="alert alert-info">
+                      <h6><i class="fas fa-lightbulb mr-2"></i>Información de los Gráficos</h6>
+                      <ul class="mb-0">
+                        <li>Los gráficos se actualizan automáticamente según el período seleccionado</li>
+                        <li>Los datos incluyen las ventas registradas en el sistema</li>
+                        <li>La información se ordena de mayor a menor cantidad vendida</li>
+                        {% if comparar %}
+                        <li class="text-warning"><strong>Modo comparación activo: Se muestran datos del período actual y anterior</strong></li>
+                        {% endif %}
                       </ul>
-                      <!-- /.contacts-list -->
                     </div>
-                    <!-- /.direct-chat-pane -->
-                  </div>
-                  <!-- /.card-body -->
-                  <div class="card-footer">
-                    <form action="#" method="post">
-                      <div class="input-group">
-                        <input
-                          type="text"
-                          name="message"
-                          placeholder="Type Message ..."
-                          class="form-control"
-                        />
-                        <span class="input-group-append">
-                          <button type="button" class="btn btn-primary">Send</button>
-                        </span>
-                      </div>
-                    </form>
-                  </div>
-                  <!-- /.card-footer-->
-                </div>
-                <!-- /.direct-chat -->
-              </div>
-              <!-- /.Start col -->
-
-              <!-- Start col -->
-              <div class="col-lg-5 connectedSortable">
-                <div class="card text-white bg-primary bg-gradient border-primary mb-4">
-                  <div class="card-header border-0">
-                    <h3 class="card-title">Sales Value</h3>
-                    <div class="card-tools">
-                      <button
-                        type="button"
-                        class="btn btn-primary btn-sm"
-                        data-lte-toggle="card-collapse"
-                      >
-                        <i data-lte-icon="expand" class="bi bi-plus-lg"></i>
-                        <i data-lte-icon="collapse" class="bi bi-dash-lg"></i>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="card-body">
-                    <div id="world-map" style="height: 220px"></div>
-                  </div>
-                  <div class="card-footer border-0">
-                    <!--begin::Row-->
-                    <div class="row">
-                      <div class="col-4 text-center">
-                        <div id="sparkline-1" class="text-dark"></div>
-                        <div class="text-white">Visitors</div>
-                      </div>
-                      <div class="col-4 text-center">
-                        <div id="sparkline-2" class="text-dark"></div>
-                        <div class="text-white">Online</div>
-                      </div>
-                      <div class="col-4 text-center">
-                        <div id="sparkline-3" class="text-dark"></div>
-                        <div class="text-white">Sales</div>
-                      </div>
-                    </div>
-                    <!--end::Row-->
                   </div>
                 </div>
               </div>
-              <!-- /.Start col -->
             </div>
+          </div>
+        </div>
 
-        <!-- /.row -->
-      </div><!-- /.container-fluid -->
+        <!-- Gráficos Chart.js Existentes -->
+        <div class="row mt-4">
+          <div class="col-lg-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Análisis Detallado de Ventas</h3>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="card card-primary">
+                      <div class="card-header"><h3 class="card-title">Ventas por Periodo</h3></div>
+                      <div class="card-body">
+                        <canvas id="salesChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="card card-primary">
+                      <div class="card-header"><h3 class="card-title">Top 10 Artículos Más Vendidos</h3></div>
+                      <div class="card-body">
+                        <canvas id="topItemsChart" style="min-height: 250px; height: 250px; max-height: 250px; max-width: 100%;"></canvas>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-    <!-- /.content -->
   </div>
+
+<!-- Modal para gráficos ampliados -->
+<div class="modal fade" id="graphModal" tabindex="-1" aria-labelledby="graphModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="graphModalLabel">Gráfico Ampliado</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="modalGraphImage" src="" alt="Gráfico ampliado" class="img-fluid">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Estilos CSS Mejorados -->
+<style>
+.chart-container-3d {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    border: 1px solid #dee2e6;
+    background: white;
+    padding: 15px;
+    cursor: pointer;
+}
+
+.chart-3d {
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    width: 100%;
+    height: auto;
+}
+
+.chart-container-3d:hover {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    border-color: #007bff;
+    transform: translateY(-3px);
+}
+
+/* Animación de resaltado */
+@keyframes highlight {
+    0% { filter: brightness(1); }
+    50% { filter: brightness(1.1); }
+    100% { filter: brightness(1); }
+}
+
+.chart-3d.highlight {
+    animation: highlight 0.5s ease;
+}
+
+/* Tooltip personalizado */
+.chart-tooltip {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.85);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    z-index: 1000;
+    white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.chart-container-3d:hover .chart-tooltip {
+    opacity: 1;
+}
+
+/* Mejoras para información de gráficos */
+.chart-info {
+    margin-top: 10px;
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    border-left: 3px solid #007bff;
+}
+
+.chart-info small {
+    font-size: 0.75rem;
+}
+
+.chart-container-3d:hover .chart-info {
+    background: #e3f2fd;
+    border-left-color: #2196f3;
+}
+
+/* Modal personalizado */
+.modal-xl {
+    max-width: 95%;
+}
+
+.modal-body img {
+    max-height: 70vh;
+    width: auto;
+}
+
+/* Mejoras para los widgets */
+.small-box {
+    transition: all 0.3s ease;
+}
+
+.small-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .chart-container-3d {
+        margin-bottom: 20px;
+    }
+    
+    .modal-xl {
+        max-width: 100%;
+        margin: 10px;
+    }
+}
+
+/* Info boxes para comparación */
+.info-box {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-radius: 0.5rem;
+}
+
+/* Estilos para títulos de comparación */
+.text-success {
+    color: #28a745 !important;
+    font-weight: bold;
+}
+
+.text-info {
+    color: #17a2b8 !important;
+    font-weight: bold;
+}
+
+.text-center h5 {
+    margin-bottom: 15px;
+    padding: 10px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 5px;
+    border-left: 4px solid;
+}
+
+.text-center h5.text-success {
+    border-left-color: #28a745;
+}
+
+.text-center h5.text-info {
+    border-left-color: #17a2b8;
+}
+
+/* Alertas informativas */
+.alert-info {
+    border-left: 4px solid #17a2b8;
+}
+
+.alert-info h6 {
+    color: #0c5460;
+    margin-bottom: 8px;
+}
+
+.alert-info ul {
+    padding-left: 20px;
+}
+
+.alert-info li {
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+}
+</style>
+
+<!-- Script para las animaciones interactivas -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Modal para gráficos ampliados
+    const graphModal = new bootstrap.Modal(document.getElementById('graphModal'));
+    const modalGraphImage = document.getElementById('modalGraphImage');
+    const modalGraphLabel = document.getElementById('graphModalLabel');
+    
+    // Configurar clic en gráficos
+    const chartContainers = document.querySelectorAll('.chart-container-3d');
+    chartContainers.forEach(container => {
+        container.addEventListener('click', function() {
+            const img = this.querySelector('.chart-3d');
+            const type = img.getAttribute('data-type');
+            const periodo = img.getAttribute('data-periodo');
+            const src = img.getAttribute('data-src');
+            
+            modalGraphImage.src = src;
+            
+            // Configurar título según el tipo de gráfico
+            let title = 'Gráfico Ampliado';
+            if (type === 'barras') {
+                title = 'Ventas por Producto - Vista 3D';
+                if (periodo) title += ` (${periodo})`;
+            } else if (type === 'circular') {
+                title = 'Distribución de Ventas - Vista 3D';
+                if (periodo) title += ` (${periodo})`;
+            } else if (type === 'barras-actual') {
+                title = 'Período Actual - Ventas por Producto';
+            } else if (type === 'barras-anterior') {
+                title = 'Período Anterior - Ventas por Producto';
+            }
+            
+            modalGraphLabel.textContent = title;
+            graphModal.show();
+        });
+        
+        // Efecto hover mejorado
+        container.addEventListener('mouseenter', function() {
+            const img = this.querySelector('.chart-3d');
+            img.classList.add('highlight');
+            
+            // Mostrar información adicional en tooltip
+            const tooltip = this.querySelector('.chart-tooltip');
+            const type = img.getAttribute('data-type');
+            
+            if (type === 'barras') {
+                tooltip.innerHTML = '<i class="fas fa-chart-bar mr-1"></i>Productos más vendidos - Clic para ampliar';
+            } else if (type === 'circular') {
+                tooltip.innerHTML = '<i class="fas fa-chart-pie mr-1"></i>Distribución de ventas - Clic para ampliar';
+            }
+        });
+        
+        container.addEventListener('mouseleave', function() {
+            this.querySelector('.chart-3d').classList.remove('highlight');
+        });
+    });
+
+    // Código Chart.js existente
+    const salesData = JSON.parse('{{ sales_data|escapejs }}');
+    const topItemsData = JSON.parse('{{ top_items_data|escapejs }}');
+
+    // Gráfico de ventas por período
+    const salesLabels = salesData.map(item => {
+        const date = new Date(item.period);
+        return date.toLocaleDateString('es-ES', { 
+            day: '2-digit', 
+            month: '2-digit', 
+            year: 'numeric' 
+        });
+    });
+    const salesValues = salesData.map(item => item.total_sales);
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+
+    const salesChart = new Chart(salesCtx, {
+        type: 'bar',
+        data: {
+            labels: salesLabels,
+            datasets: [{
+                label: 'Cantidad de Ventas',
+                data: salesValues,
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { 
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Cantidad de Ventas'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Fecha'
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de top items
+    const topItemsLabels = topItemsData.map(item => item.articulo);
+    const topItemsValues = topItemsData.map(item => item.cantidad_total);
+    const topItemsCtx = document.getElementById('topItemsChart').getContext('2d');
+
+    const topItemsChart = new Chart(topItemsCtx, {
+        type: 'pie',
+        data: {
+            labels: topItemsLabels,
+            datasets: [{
+                label: 'Artículos Vendidos',
+                data: topItemsValues,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)', 'rgba(54, 162, 235, 0.7)', 'rgba(255, 206, 86, 0.7)',
+                    'rgba(75, 192, 192, 0.7)', 'rgba(153, 102, 255, 0.7)', 'rgba(255, 159, 64, 0.7)',
+                    'rgba(199, 199, 199, 0.7)', 'rgba(83, 102, 255, 0.7)', 'rgba(102, 255, 159, 0.7)',
+                    'rgba(255, 102, 255, 0.7)'
+                ],
+                borderColor: '#fff',
+                borderWidth: 2,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                }
+            }
+        }
+    });
+});
+</script>
 
 {% endblock %}

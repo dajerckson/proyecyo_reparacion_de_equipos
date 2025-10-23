@@ -1,121 +1,170 @@
 {% extends 'base_consulta.html' %}
-{% load static %}
 
 {% block contenido %}
-
 <div class="content-wrapper">
-  <!-- Content Header (Page header) -->
-  <section class="content-header">
-    <div class="container-fluid">
-      <div class="row mb-2">
-        <div class="col-sm-6">
-          <h1>Consulta</h1>
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2">
+          <div class="col-sm-6">
+            <h1>Inventario</h1>
+          </div>
+          <div class="col-sm-6">
+            <div class="float-right">
+              <a href="/consulta/consultar_dashboard/" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Volver al Dashboard
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-    </div><!-- /.container-fluid -->
-  </section>
+    </section>
 
-  <!-- Main content -->
-  <section class="content">
-    <div class="container-fluid">
-      <div class="row">
-        <div class="col-12">
-          <div class="card card-primary">
-            <div class="card-header">
-              <h3 class="card-title" style="margin-top: 10px;">Inventario</h3>
-
-              <div class="card-tools">
-                <form action="{% url 'consultar_inventario' %}" method="post">
-                  {% csrf_token %}
-                  <div style="display: flex; flex-direction: row; align-items: baseline;">
-                    <div style="margin-right: 10px;">
-                      <select class="form-control" name="equipo">
-                        <option value="COM" >Computadoras</option>
-                        <option value="TEL" >Telefonos</option>
-                        <option value="RPC" >Repuestos de computadoras</option>
-                        <option value="RPT" >Respuestos de telefonos</option>
-                        <option value="ASE" >Accesorios</option>
-                      </select> 
-                    </div>               
-                    <div style="margin-right: 10px;">
-                      <select class="form-control" name="user_type">
-                        <option value="codigo" >Código</option>
-                        <option value="articulo" >Artículo</option>
-                        <option value="marca" >Marca</option>
-                        <option value="modelo" >Modelo</option>
-                        <option value="no_serie" >N° serie</option>
-                        <option value="cantidad" >cantidad</option>
-                        <option value="costo" >costo</option>
-                      </select> 
-                    </div>               
-                    <div class="input-group input-group-sm" style="width: 150px;">
-                      <input type="text" name="table_search" class="form-control float-right" placeholder="Busqueda">
-                      <div class="input-group-append">
-                        <button type="submit" class="btn btn-default"><i class="fas fa-search"></i></button>
-                      </div>
-                    </div>
+    <section class="content">
+      <div class="container-fluid">
+        <!-- Filtros por categoría -->
+        <div class="row mb-3">
+          <div class="col-md-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Filtrar por Categoría</h3>
+              </div>
+              <div class="card-body">
+                <div class="row">
+                  {% for cat in categorias_stats %}
+                  <div class="col-md-2 col-sm-4 col-6 mb-2">
+                    <a href="?categoria={{ cat.categoria }}" 
+                       class="btn btn-outline-primary btn-block {% if categoria_seleccionada == cat.categoria %}active{% endif %}">
+                      <strong>
+                        {% if cat.categoria == 'TEL' %}Teléfonos
+                        {% elif cat.categoria == 'COM' %}Computadoras
+                        {% elif cat.categoria == 'RPC' %}Repuestos PC
+                        {% elif cat.categoria == 'RPT' %}Repuestos Teléfonos
+                        {% elif cat.categoria == 'ASE' %}Accesorios
+                        {% else %}{{ cat.categoria }}
+                        {% endif %}
+                      </strong>
+                      <span class="badge badge-light ml-1">{{ cat.total }}</span>
+                    </a>
                   </div>
-                </form>
+                  {% endfor %}
+                  <div class="col-md-2 col-sm-4 col-6 mb-2">
+                    <a href="?" class="btn btn-outline-secondary btn-block {% if not categoria_seleccionada %}active{% endif %}">
+                      <strong>Todas</strong>
+                      <span class="badge badge-light ml-1">{{ productos_en_inventario }}</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
-            <!-- /.card-header -->
-            <div class="card-body table-responsive p-0">
-              <table class="table table-head-fixed text-nowrap">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Código</th>
-                    <th>Artículo</th>
-                    <th>Marca</th>
-                    <th>Modelo</th>
-                    <th>N° serie</th>
-                    <th>Cantidad</th>
-                    <th>Costo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for computadora in inventario %}
-                    <tr>
-                        <td>{{ computadora.id }}</td>
-                        <td>{{ computadora.codigo }}</td>
-                        <td>{{ computadora.articulo }}</td>
-                        <td>{{ computadora.marca }}</td>
-                        <td>{{ computadora.modelo }}</td>
-                        <td>{{ computadora.no_serie }}</td>
-                        <td>{{ computadora.cantidad }}</td>
-                        <td>{{ computadora.costo }}</td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-            <div class="card-footer clearfix">
-              <ul class="pagination pagination-sm m-0 float-right">
-                  {% if inventario.has_previous %}
-                      <li class="page-item"><a class="page-link" href="?page=1">&laquo; Primero</a></li>
-                      <li class="page-item"><a class="page-link" href="?page={{ inventario.previous_page_number }}">Anterior</a></li>
-                  {% endif %}
-          
-                  <span class="current page-item active">
-                      <a class="page-link">Página {{ inventario.number }} de {{ inventario.paginator.num_pages }}.</a>
-                  </span>
-          
-                  {% if inventario.has_next %}
-                      <li class="page-item"><a class="page-link" href="?page={{ inventario.next_page_number }}">Siguiente</a></li>
-                      <li class="page-item"><a class="page-link" href="?page={{ inventario.paginator.num_pages }}">Último &raquo;</a></li>
-                  {% endif %}
-              </ul>
-            </div>
-            <!-- /.card-body -->
           </div>
-          <!-- /.card -->
+        </div>
+
+        <!-- Tabla de inventario -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">
+                  <i class="fas fa-boxes mr-2"></i>
+                  {% if categoria_seleccionada %}
+                    {% if categoria_seleccionada == 'TEL' %}Teléfonos
+                    {% elif categoria_seleccionada == 'COM' %}Computadoras
+                    {% elif categoria_seleccionada == 'RPC' %}Repuestos de Computadoras
+                    {% elif categoria_seleccionada == 'RPT' %}Repuestos de Teléfonos
+                    {% elif categoria_seleccionada == 'ASE' %}Accesorios
+                    {% else %}{{ categoria_seleccionada }}
+                    {% endif %} - Productos en Inventario
+                  {% else %}
+                    Todos los Productos en Inventario
+                  {% endif %}
+                </h3>
+                <div class="card-tools">
+                  <form method="GET" class="form-inline">
+                    <div class="input-group input-group-sm">
+                      <input type="text" name="search" class="form-control" placeholder="Buscar..." value="{{ request.GET.search }}">
+                      <div class="input-group-append">
+                        <button type="submit" class="btn btn-default">
+                          <i class="fas fa-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              <div class="card-body table-responsive p-0">
+                <table class="table table-hover text-nowrap">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Código</th>
+                      <th>Artículo</th>
+                      <th>Marca</th>
+                      <th>Modelo</th>
+                      <th>N° Serie</th>
+                      <th>Cantidad</th>
+                      <th>Costo</th>
+                      <th>Categoría</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in inventario %}
+                    <tr>
+                      <td>{{ item.id }}</td>
+                      <td><strong>{{ item.codigo }}</strong></td>
+                      <td>{{ item.articulo }}</td>
+                      <td>{{ item.marca }}</td>
+                      <td>{{ item.modelo }}</td>
+                      <td>{{ item.no_serie }}</td>
+                      <td>
+                        <span class="badge {% if item.cantidad > 10 %}badge-success{% elif item.cantidad > 0 %}badge-warning{% else %}badge-danger{% endif %}">
+                          {{ item.cantidad }}
+                        </span>
+                      </td>
+                      <td>${{ item.costo }}</td>
+                      <td>
+                        <span class="badge badge-info">{{ item.categoria }}</span>
+                      </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                      <td colspan="9" class="text-center py-4">
+                        <i class="fas fa-box-open fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No hay productos en inventario</p>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-footer clearfix">
+                <div class="float-left">
+                  <span class="text-muted">
+                    Página {{ inventario.number }} de {{ inventario.paginator.num_pages }}
+                  </span>
+                </div>
+                <div class="float-right">
+                  {% if inventario.has_previous %}
+                    <a href="?page=1{% if categoria_seleccionada %}&categoria={{ categoria_seleccionada }}{% endif %}{% if search_term %}&search={{ search_term }}{% endif %}" class="btn btn-sm btn-outline-secondary">Primera</a>
+                    <a href="?page={{ inventario.previous_page_number }}{% if categoria_seleccionada %}&categoria={{ categoria_seleccionada }}{% endif %}{% if search_term %}&search={{ search_term }}{% endif %}" class="btn btn-sm btn-outline-secondary">Anterior</a>
+                  {% endif %}
+                  
+                  {% if inventario.has_next %}
+                    <a href="?page={{ inventario.next_page_number }}{% if categoria_seleccionada %}&categoria={{ categoria_seleccionada }}{% endif %}{% if search_term %}&search={{ search_term }}{% endif %}" class="btn btn-sm btn-outline-secondary">Siguiente</a>
+                    <a href="?page={{ inventario.paginator.num_pages }}{% if categoria_seleccionada %}&categoria={{ categoria_seleccionada }}{% endif %}{% if search_term %}&search={{ search_term }}{% endif %}" class="btn btn-sm btn-outline-secondary">Última</a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <!-- /.row -->
-    </div><!-- /.container-fluid -->
-  </section>
-  <!-- /.content -->
+    </section>
+  </div>
 
-</div>
-
+<style>
+.table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+</style>
 {% endblock %}

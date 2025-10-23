@@ -9,7 +9,6 @@ https://docs.djangoproject.com/en/4.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
-
 from pathlib import Path
 from dotenv import load_dotenv
 import os
@@ -51,7 +50,10 @@ INSTALLED_APPS = [
     'reparacion.apps.ReparacionConfig',
     'cliente.apps.ClienteConfig',
     'consulta.apps.ConsultaConfig',
-    'correo.apps.CorreoConfig',
+    'correo.apps.CorreoConfig',  
+    'proveedor.apps.ProveedorConfig',
+    'calendario.apps.CalendarioConfig',
+
 ]
 
 MIDDLEWARE = [
@@ -147,3 +149,12 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
+
+
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

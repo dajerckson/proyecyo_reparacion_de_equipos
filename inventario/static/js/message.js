@@ -35,6 +35,7 @@ document.getElementById('cancelar_compra').addEventListener('click', function (e
 });
 
 document.getElementById('facturar').addEventListener('click', function (e) {
+    
     e.preventDefault();
     Swal.fire({
         title: '¿Estás seguro?',
@@ -47,6 +48,7 @@ document.getElementById('facturar').addEventListener('click', function (e) {
         cancelButtonText: 'No, cancelar'
     }).then((result) => {
         if (result.isConfirmed) {
+           
             window.location.href = '/venta/facturar';
         }
     })
