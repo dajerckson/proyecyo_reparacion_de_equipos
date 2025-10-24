@@ -1,183 +1,651 @@
-{% extends "base.html" %}
+{% extends 'base_configuracion.html' %}
 {% load static %}
 
-{% block title %}Tasas de Cambio{% endblock %}
+{% block contenido %}
 
-{% block content %}
-<div class="container-fluid py-4">
-    <div class="row">
+<div class="content-wrapper">
+  <!-- Content Header (Page header) -->
+  <section class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1>Configuración - Tasas de Cambio</h1>
+        </div>
+        <div class="col-sm-6">
+          <div class="float-right">
+            <button id="btn-actualizar-tasas" class="btn btn-success">
+              <i class="fas fa-sync-alt"></i> Actualizar Tasas BCV
+            </button>
+            <button id="btn-probar-conexion" class="btn btn-info ml-2">
+              <i class="fas fa-bug"></i> Diagnosticar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div><!-- /.container-fluid -->
+  </section>
+
+  <!-- Main content -->
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
         <div class="col-12">
-            <div class="card mb-4">
-                <div class="card-header pb-0">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h6>Tasas de Cambio Actuales</h6>
-                        <div>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="actualizarTasas()">
-                                <i class="fas fa-sync-alt me-1"></i> Actualizar Tasas
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="card-body px-0 pt-0 pb-2">
-                    <div class="table-responsive p-0">
-                        <table class="table align-items-center mb-0">
-                            <thead>
-                                <tr>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Moneda</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Valor (Bs.)</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Variación</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Tendencia</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Última Actualización</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for tasa in tasas %}
-                                <tr>
-                                    <td>
-                                        <div class="d-flex px-2 py-1">
-                                            <div>
-                                                <i class="{{ tasa.icono }} text-primary me-2"></i>
-                                            </div>
-                                            <div class="d-flex flex-column justify-content-center">
-                                                <h6 class="mb-0 text-sm">{{ tasa.get_moneda_display }}</h6>
-                                                <p class="text-xs text-secondary mb-0">{{ tasa.moneda }}</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <p class="text-sm font-weight-bold mb-0">{{ tasa.valor|floatformat:8 }}</p>
-                                        <p class="text-xs text-secondary mb-0">Anterior: {{ tasa.valor_anterior|floatformat:8 }}</p>
-                                    </td>
-                                    <td>
-                                        <span class="text-xs font-weight-bold {% if tasa.variacion > 0 %}text-success{% elif tasa.variacion < 0 %}text-danger{% else %}text-warning{% endif %}">
-                                            {{ tasa.variacion|floatformat:2 }}%
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="badge badge-sm {% if tasa.tendencia == 'sube' %}bg-gradient-success{% elif tasa.tendencia == 'baja' %}bg-gradient-danger{% else %}bg-gradient-warning{% endif %}">
-                                            {% if tasa.tendencia == 'sube' %}
-                                                <i class="fas fa-arrow-up me-1"></i> Sube
-                                            {% elif tasa.tendencia == 'baja' %}
-                                                <i class="fas fa-arrow-down me-1"></i> Baja
-                                            {% else %}
-                                                <i class="fas fa-minus me-1"></i> Estable
-                                            {% endif %}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="text-xs font-weight-bold">{{ tasa.fecha_actualizacion|date:"d/m/Y H:i" }}</span>
-                                    </td>
-                                    <td>
-                                        <button type="button" class="btn btn-outline-primary btn-sm" 
-                                                onclick="editarTasa('{{ tasa.moneda }}', '{{ tasa.valor }}')">
-                                            <i class="fas fa-edit"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr>
-                                    <td colspan="6" class="text-center py-4">
-                                        <p class="text-sm text-secondary">No hay tasas de cambio registradas.</p>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+          <div class="card card-primary">
+            <div class="card-header bg-info">
+              <h3 class="card-title">
+                <i class="fas fa-exchange-alt"></i> 
+                BANCO CENTRAL DE VENEZUELA<br>
+                <small class="text-light">TIPO DE CAMBIO DE REFERENCIA</small>
+              </h3>
+              <div class="card-tools">
+                <span id="estado-conexion" class="badge badge-success">
+                  <i class="fas fa-wifi"></i> Conectado
+                </span>
+                <span id="ultima-actualizacion" class="badge badge-warning ml-2">
+                  <i class="fas fa-clock"></i> Cargando...
+                </span>
+              </div>
             </div>
+            <div class="card-body">
+              <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                El tipo de cambio publicado por el BCV es el promedio ponderado resultante de las operaciones diarias de las mesas de cambio activas de las instituciones bancarias participantes.
+              </div>
+              
+              <h5 class="text-success"><i class="fas fa-chart-line"></i> Tasas de Cambio Actuales</h5>
+              
+              <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="tabla-tasas">
+                  <thead class="thead-dark">
+                    <tr>
+                      <th style="width: 25%"><i class="fas fa-coins"></i> Moneda</th>
+                      <th style="width: 25%"><i class="fas fa-money-bill-wave"></i> Valor (Bs)</th>
+                      <th style="width: 20%"><i class="fas fa-chart-line"></i> Variación</th>
+                      <th style="width: 30%"><i class="fas fa-cog"></i> Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-tasas">
+                    <tr>
+                      <td colspan="4" class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i> Cargando tasas de cambio...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
-    </div>
+      </div>
+
+      <!-- Sección de IVA y Valor en Bolívares -->
+      <div class="row">
+        <!-- IVA -->
+        <div class="col-md-6">
+          <div class="card card-info">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-percentage"></i> Impuesto IVA
+              </h3>
+            </div>
+            <div class="card-body">
+              {% if iva %}
+              <div class="info-box bg-info">
+                <span class="info-box-icon"><i class="fas fa-receipt"></i></span>
+                <div class="info-box-content">
+                  <span class="info-box-text">{{ iva.iva }}</span>
+                  <span class="info-box-number">{{ iva.valor }}%</span>
+                  <div class="progress">
+                    <div class="progress-bar" style="width: {% if iva.valor %}{{ iva.valor }}{% else %}0{% endif %}%"></div>
+                  </div>
+                  <span class="progress-description">
+                    Estado: 
+                    {% if iva.is_active %}
+                      <span class="badge badge-success">Activo</span>
+                    {% else %}
+                      <span class="badge badge-danger">Inactivo</span>
+                    {% endif %}
+                  </span>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Valor en Bolívares -->
+        <div class="col-md-6">
+          <div class="card card-success">
+            <div class="card-header">
+              <h3 class="card-title">
+                <i class="fas fa-money-bill"></i> Valor en Bolívares
+              </h3>
+            </div>
+            <div class="card-body">
+              <div class="info-box bg-success">
+                <span class="info-box-icon"><i class="fas fa-chart-bar"></i></span>
+                <div class="info-box-content">
+                  <span class="info-box-text">Referencia BCV</span>
+                  <span class="info-box-number" id="valor-bolivares">Bs. 0,00</span>
+                  <div class="progress">
+                    <div class="progress-bar" style="width: 70%"></div>
+                  </div>
+                  <span class="progress-description">
+                    Basado en tasa USD
+                    <span class="badge badge-light" id="variacion-bolivares">0%</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /.container-fluid -->
+  </section>
 </div>
 
-<!-- Modal para editar tasa -->
-<div class="modal fade" id="editarTasaModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Editar Tasa de Cambio</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form id="formEditarTasa" method="POST">
-                {% csrf_token %}
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Moneda</label>
-                        <input type="text" class="form-control" id="modalMoneda" readonly>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Valor (Bs.)</label>
-                        <input type="number" step="0.00000001" class="form-control" id="modalValor" name="valor" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-                </div>
-            </form>
-        </div>
+<!-- Modal para editar tasa manualmente -->
+<div class="modal fade" id="modal-editar-tasa" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Editar Tasa Manualmente</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form id="form-editar-tasa">
+          {% csrf_token %}
+          <input type="hidden" id="moneda-editar" name="moneda">
+          <div class="form-group">
+            <label for="valor-editar">Nuevo Valor (Bs.):</label>
+            <input type="number" step="0.000001" class="form-control" id="valor-editar" name="valor" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-guardar-tasa">Guardar</button>
+      </div>
     </div>
+  </div>
 </div>
+
+<!-- Modal para conexión perdida -->
+<div class="modal fade" id="modal-sin-conexion" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header bg-warning">
+        <h5 class="modal-title"><i class="fas fa-wifi-slash"></i> Sin Conexión</h5>
+        <button type="button" class="close" data-dismiss="modal">
+          <span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p>No se pudo establecer conexión con el servidor para obtener las tasas actualizadas.</p>
+        <p><strong>Opciones:</strong></p>
+        <ul>
+          <li>Verificar tu conexión a internet</li>
+          <li>Usar el panel manual para ingresar tasas</li>
+          <li>Reintentar la conexión</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Reintentar</button>
+        <button type="button" class="btn btn-primary" id="btn-panel-manual">
+          <i class="fas fa-cog"></i> Ir al Panel Manual
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-function actualizarTasas() {
-    const btn = event.target;
-    const originalText = btn.innerHTML;
-    
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Actualizando...';
-    btn.disabled = true;
-    
-    fetch("{% url 'actualizar_tasas' %}", {
-        method: 'POST',
-        headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRFToken': '{{ csrf_token }}'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            showNotification('success', data.message);
-            setTimeout(() => {
-                location.reload();
-            }, 1500);
-        } else {
-            showNotification('warning', data.message);
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showNotification('error', 'Error al actualizar tasas');
-        btn.innerHTML = originalText;
-        btn.disabled = false;
-    });
-}
-
-function editarTasa(moneda, valor) {
-    document.getElementById('modalMoneda').value = moneda;
-    document.getElementById('modalValor').value = parseFloat(valor).toFixed(8);
-    
-    const form = document.getElementById('formEditarTasa');
-    form.action = "{% url 'editar_tasa' 'MONEDA' %}".replace('MONEDA', moneda);
-    
-    const modal = new bootstrap.Modal(document.getElementById('editarTasaModal'));
-    modal.show();
-}
-
-function showNotification(type, message) {
-    // Usar las notificaciones existentes de tu sistema
-    if (type === 'success') {
-        alert('Éxito: ' + message);
-    } else if (type === 'warning') {
-        alert('Advertencia: ' + message);
-    } else {
-        alert('Error: ' + message);
+$(document).ready(function() {
+  let tasasAnteriores = {};
+  let notificacionesPermitidas = false;
+  let estadoConexion = true;
+  let usandoDatosRespaldo = false;
+  
+  // Datos de respaldo basados en tu imagen
+  const tasasRespaldo = [
+    {
+      moneda: 'CNY',
+      nombre: 'Yuan Chino',
+      valor: 28.76201355,
+      variacion: 0.00,
+      tendencia: 'estable',
+      icono: 'fas fa-yen-sign',
+      fecha_actualizacion: new Date().toLocaleString('es-VE')
+    },
+    {
+      moneda: 'EUR',
+      nombre: 'Euro',
+      valor: 240.99925748,
+      variacion: 0.00,
+      tendencia: 'estable',
+      icono: 'fas fa-euro-sign',
+      fecha_actualizacion: new Date().toLocaleString('es-VE')
+    },
+    {
+      moneda: 'PETRO',
+      nombre: 'PETRO',
+      valor: 351.17678761,
+      variacion: 0.00,
+      tendencia: 'estable',
+      icono: 'fas fa-gas-pump',
+      fecha_actualizacion: new Date().toLocaleString('es-VE')
+    },
+    {
+      moneda: 'RUB',
+      nombre: 'Rublo Ruso',
+      valor: 2.51626008,
+      variacion: 0.00,
+      tendencia: 'estable',
+      icono: 'fas fa-ruble-sign',
+      fecha_actualizacion: new Date().toLocaleString('es-VE')
+    },
+    {
+      moneda: 'TRY',
+      nombre: 'Lira Turca',
+      valor: 4.89825565,
+      variacion: 0.00,
+      tendencia: 'estable',
+      icono: 'fas fa-lira-sign',
+      fecha_actualizacion: new Date().toLocaleString('es-VE')
+    },
+    {
+      moneda: 'USD',
+      nombre: 'Dólar Estadounidense',
+      valor: 205.76167457,
+      variacion: 0.00,
+      tendencia: 'estable',
+      icono: 'fas fa-dollar-sign',
+      fecha_actualizacion: new Date().toLocaleString('es-VE')
     }
-}
+  ];
+  
+  // Solicitar permiso para notificaciones
+  if ('Notification' in window) {
+    Notification.requestPermission().then(function(permission) {
+      notificacionesPermitidas = permission === 'granted';
+    });
+  }
+  
+  // Función para mostrar notificación
+  function mostrarNotificacion(titulo, mensaje, tipo = 'info') {
+    if (notificacionesPermitidas) {
+      new Notification(titulo, { 
+        body: mensaje, 
+        icon: '{% static "img/dr_cell.png" %}',
+        tag: 'tasas-update'
+      });
+    }
+    
+    const Toast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 5000,
+      timerProgressBar: true,
+      didOpen: (toast) => {
+        toast.addEventListener('mouseenter', Swal.stopTimer)
+        toast.addEventListener('mouseleave', Swal.resumeTimer)
+      }
+    })
+    
+    Toast.fire({
+      icon: tipo,
+      title: titulo,
+      text: mensaje
+    });
+  }
+  
+  // Función para verificar conexión
+  function verificarConexion() {
+    return navigator.onLine;
+  }
+  
+  // Función para actualizar estado de conexión
+  function actualizarEstadoConexion(conectado) {
+    const badgeConexion = $('#estado-conexion');
+    
+    if (conectado) {
+      badgeConexion.removeClass('badge-danger').addClass('badge-success');
+      badgeConexion.html('<i class="fas fa-wifi"></i> Conectado');
+      estadoConexion = true;
+    } else {
+      badgeConexion.removeClass('badge-success').addClass('badge-danger');
+      badgeConexion.html('<i class="fas fa-wifi-slash"></i> Sin Conexión');
+      estadoConexion = false;
+      
+      mostrarNotificacion('⚠️ Sin Conexión', 'No se puede conectar al servidor para obtener tasas actualizadas', 'warning');
+      $('#modal-sin-conexion').modal('show');
+    }
+  }
+  
+  // Función para mostrar tasas en la tabla
+  function mostrarTasasEnTabla(tasas) {
+    let tbody = $('#tbody-tasas');
+    tbody.empty();
+    
+    let cambiosDetectados = [];
+    
+    // Procesar cada tasa
+    tasas.forEach(function(tasa) {
+      if (!tasa || !tasa.moneda) {
+        console.warn('Tasa inválida:', tasa);
+        return;
+      }
+      
+      // Verificar si hubo cambio significativo
+      if (tasasAnteriores[tasa.moneda] && Math.abs(tasa.variacion) > 0.1) {
+        cambiosDetectados.push({
+          moneda: tasa.nombre || tasa.moneda,
+          variacion: tasa.variacion || 0,
+          tendencia: tasa.tendencia || 'estable',
+          valorAnterior: tasasAnteriores[tasa.moneda],
+          valorActual: tasa.valor || 0
+        });
+      }
+      
+      // Guardar valor actual para comparación futura
+      tasasAnteriores[tasa.moneda] = tasa.valor || 0;
+      
+      let variacionClass = '';
+      let iconoTendencia = '';
+      let iconoMoneda = tasa.icono || 'fas fa-money-bill-wave';
+      let nombreMoneda = tasa.nombre || tasa.moneda;
+      let valor = parseFloat(tasa.valor) || 0;
+      let variacion = parseFloat(tasa.variacion) || 0;
+      let tendencia = tasa.tendencia || 'estable';
+      
+      if (tendencia === 'sube') {
+        variacionClass = 'text-success';
+        iconoTendencia = '<i class="fas fa-arrow-up"></i>';
+      } else if (tendencia === 'baja') {
+        variacionClass = 'text-danger';
+        iconoTendencia = '<i class="fas fa-arrow-down"></i>';
+      } else {
+        variacionClass = 'text-secondary';
+        iconoTendencia = '<i class="fas fa-minus"></i>';
+      }
+      
+      let fila = `
+        <tr>
+          <td>
+            <i class="${iconoMoneda} mr-2 fa-lg"></i>
+            <strong>${nombreMoneda}</strong>
+          </td>
+          <td>
+            <span class="h5 font-weight-bold text-primary">Bs. ${valor.toLocaleString('es-VE', {minimumFractionDigits: 6, maximumFractionDigits: 6})}</span>
+          </td>
+          <td class="${variacionClass} font-weight-bold">
+            ${iconoTendencia} ${variacion > 0 ? '+' : ''}${variacion.toFixed(2)}%
+          </td>
+          <td>
+            <button class="btn btn-sm btn-warning btn-editar-tasa" 
+                    data-moneda="${tasa.moneda}" 
+                    data-valor="${valor}"
+                    title="Editar manualmente">
+              <i class="fas fa-edit"></i> Editar Manual
+            </button>
+          </td>
+        </tr>
+      `;
+      tbody.append(fila);
+    });
+    
+    // Actualizar timestamp
+    if (tasas.length > 0 && tasas[0].fecha_actualizacion) {
+      $('#ultima-actualizacion').html(`<i class="fas fa-clock"></i> ${tasas[0].fecha_actualizacion}`);
+      if (usandoDatosRespaldo) {
+        $('#ultima-actualizacion').addClass('badge-danger').removeClass('badge-warning');
+      }
+    }
+    
+    // Actualizar valor en bolívares (basado en USD)
+    const tasaUSD = tasas.find(t => t.moneda === 'USD');
+    if (tasaUSD && tasaUSD.valor) {
+      const valorUSD = parseFloat(tasaUSD.valor);
+      const variacionUSD = parseFloat(tasaUSD.variacion) || 0;
+      const tendenciaUSD = tasaUSD.tendencia || 'estable';
+      
+      $('#valor-bolivares').text(`Bs. ${valorUSD.toLocaleString('es-VE', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`);
+      $('#variacion-bolivares').text(`${variacionUSD > 0 ? '+' : ''}${variacionUSD.toFixed(2)}%`);
+      $('#variacion-bolivares').removeClass('badge-success badge-danger badge-light')
+        .addClass(tendenciaUSD === 'sube' ? 'badge-success' : tendenciaUSD === 'baja' ? 'badge-danger' : 'badge-light');
+    }
+    
+    // Mostrar notificaciones de cambios
+    if (cambiosDetectados.length > 0) {
+      cambiosDetectados.forEach((cambio, index) => {
+        setTimeout(() => {
+          mostrarNotificacion(
+            `📈 Cambio en ${cambio.moneda}`,
+            `De Bs. ${cambio.valorAnterior.toLocaleString('es-VE', {minimumFractionDigits: 2})} a Bs. ${cambio.valorActual.toLocaleString('es-VE', {minimumFractionDigits: 2})} (${cambio.variacion > 0 ? '+' : ''}${cambio.variacion.toFixed(2)}%)`,
+            cambio.tendencia === 'sube' ? 'info' : 'warning'
+          );
+        }, (index + 1) * 1000);
+      });
+    }
+  }
+  
+  // Función para usar datos de respaldo
+  function usarDatosRespaldo() {
+    console.log('🔄 Usando datos de respaldo...');
+    usandoDatosRespaldo = true;
+    mostrarTasasEnTabla(tasasRespaldo);
+    mostrarNotificacion('⚠️ Modo Respaldo', 'Usando datos de demostración - Verifica conexión BCV', 'warning');
+    
+    // Actualizar badge
+    $('#ultima-actualizacion').html('<i class="fas fa-database"></i> Datos Demo');
+    $('#ultima-actualizacion').removeClass('badge-warning').addClass('badge-danger');
+  }
+  
+  // Función para probar conexión con la API
+  function probarConexionAPI() {
+    console.log('🔍 Probando conexión con:', '{% url "api_tasas" %}');
+    
+    $.ajax({
+      url: '{% url "api_tasas" %}',
+      type: 'GET',
+      dataType: 'json',
+      timeout: 10000,
+      success: function(data) {
+        console.log('✅ API responde correctamente:', data);
+        Swal.fire({
+          icon: 'success',
+          title: '✅ Conexión Exitosa',
+          html: `La API está respondiendo correctamente<br>
+                 <small>URL: {% url "api_tasas" %}</small>`,
+          confirmButtonText: 'Continuar'
+        });
+      },
+      error: function(jqXHR, textStatus, errorThrown) {
+        console.error('❌ Error en API:', textStatus, errorThrown);
+        let mensaje = `Status: ${jqXHR.status}<br>Error: ${textStatus}`;
+        if (jqXHR.status === 0) {
+          mensaje = 'No hay conexión con el servidor';
+        } else if (jqXHR.status === 404) {
+          mensaje = 'URL no encontrada (Error 404)';
+        } else if (jqXHR.status === 500) {
+          mensaje = 'Error interno del servidor (Error 500)';
+        }
+        
+        Swal.fire({
+          icon: 'error',
+          title: '❌ Error de Conexión',
+          html: `${mensaje}<br>
+                 <small>URL: {% url "api_tasas" %}</small>`,
+          confirmButtonText: 'Entendido'
+        });
+      }
+    });
+  }
+  
+  // Verificar conexión inicial
+  actualizarEstadoConexion(verificarConexion());
+  
+  // Escuchar cambios en la conexión
+  window.addEventListener('online', function() {
+    actualizarEstadoConexion(true);
+    mostrarNotificacion('✅ Conexión Restaurada', 'Se ha recuperado la conexión a internet', 'success');
+    setTimeout(cargarTasas, 1000);
+  });
+  
+  window.addEventListener('offline', function() {
+    actualizarEstadoConexion(false);
+  });
+  
+  // Botón para ir al panel manual
+  $('#btn-panel-manual').click(function() {
+    $('#modal-sin-conexion').modal('hide');
+    $('#modal-editar-tasa').modal('show');
+  });
+  
+  // Botón de diagnóstico
+  $('#btn-probar-conexion').click(function() {
+    probarConexionAPI();
+  });
+  
+  // Cargar tasas inmediatamente al entrar al módulo
+  cargarTasas();
+  
+  // Actualizar tasas automáticamente cada 2 minutos
+  setInterval(cargarTasas, 120000);
+  
+  // Botón actualizar manual
+  $('#btn-actualizar-tasas').click(function() {
+    if (estadoConexion) {
+      actualizarTasasBCV();
+    } else {
+      mostrarNotificacion('❌ Sin Conexión', 'No hay conexión a internet para actualizar tasas', 'error');
+      $('#modal-sin-conexion').modal('show');
+    }
+  });
+  
+  // Función para actualizar tasas desde BCV
+  function actualizarTasasBCV() {
+    if (!estadoConexion) {
+      mostrarNotificacion('❌ Sin Conexión', 'No hay conexión a internet', 'error');
+      return;
+    }
+    
+    $('#btn-actualizar-tasas').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Actualizando...');
+    
+    $.ajax({
+      url: '{% url "actualizar_tasas" %}',
+      type: 'POST',
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      success: function(response) {
+        if (response.success) {
+          mostrarNotificacion('✅ Tasas Actualizadas', response.message, 'success');
+          setTimeout(cargarTasas, 1000);
+        } else {
+          mostrarNotificacion('❌ Error de Actualización', response.message, 'error');
+        }
+      },
+      error: function(xhr, status, error) {
+        console.error('Error en la solicitud:', error);
+        actualizarEstadoConexion(false);
+      },
+      complete: function() {
+        $('#btn-actualizar-tasas').prop('disabled', false).html('<i class="fas fa-sync-alt"></i> Actualizar Tasas BCV');
+      }
+    });
+  }
+  
+  // Función principal para cargar tasas
+  function cargarTasas() {
+    if (!estadoConexion) {
+      $('#tbody-tasas').html(`
+        <tr>
+          <td colspan="4" class="text-center text-danger">
+            <i class="fas fa-wifi-slash"></i> Sin conexión - No se pueden cargar las tasas
+            <br>
+            <button class="btn btn-sm btn-warning mt-2" onclick="$('#modal-sin-conexion').modal('show')">
+              <i class="fas fa-cog"></i> Usar Panel Manual
+            </button>
+          </td>
+        </tr>
+      `);
+      return;
+    }
+    
+    console.log('📡 Cargando tasas desde API...');
+    
+    $.ajax({
+      url: '{% url "api_tasas" %}',
+      type: 'GET',
+      dataType: 'json',
+      timeout: 15000,
+      success: function(data) {
+        console.log('✅ Datos recibidos de API:', data);
+        
+        if (!data || !data.tasas || data.tasas.length === 0) {
+          console.warn('⚠️ API no devolvió tasas válidas, usando respaldo');
+          usarDatosRespaldo();
+          return;
+        }
+        
+        usandoDatosRespaldo = false;
+        mostrarTasasEnTabla(data.tasas);
+      },
+      error: function(jqXHR, textStatus, errorThrown) {
+        console.error('❌ Error cargando tasas:', textStatus, errorThrown);
+        
+        // Usar datos de respaldo después de 3 segundos
+        setTimeout(function() {
+          if ($('#tbody-tasas').html().includes('Cargando')) {
+            usarDatosRespaldo();
+          }
+        }, 3000);
+      }
+    });
+  }
+  
+  // Editar tasa manualmente
+  $(document).on('click', '.btn-editar-tasa', function() {
+    let moneda = $(this).data('moneda');
+    let valorActual = $(this).data('valor');
+    
+    $('#moneda-editar').val(moneda);
+    $('#valor-editar').val(valorActual);
+    $('#modal-editar-tasa').modal('show');
+  });
+  
+  $('#btn-guardar-tasa').click(function() {
+    let formData = new FormData($('#form-editar-tasa')[0]);
+    let moneda = $('#moneda-editar').val();
+    
+    $.ajax({
+      url: '{% url "editar_tasa" "MONEDA" %}'.replace('MONEDA', moneda),
+      type: 'POST',
+      data: formData,
+      processData: false,
+      contentType: false,
+      headers: {
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      success: function(response) {
+        $('#modal-editar-tasa').modal('hide');
+        mostrarNotificacion('✅ Tasa Actualizada', 'La tasa se ha actualizado manualmente', 'success');
+        setTimeout(cargarTasas, 500);
+      },
+      error: function(xhr, status, error) {
+        console.error('Error actualizando tasa:', error);
+        mostrarNotificacion('❌ Error', 'No se pudo actualizar la tasa', 'error');
+      }
+    });
+  });
+});
 </script>
 {% endblock %}

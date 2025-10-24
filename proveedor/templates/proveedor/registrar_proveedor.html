@@ -1,0 +1,65 @@
+{% extends 'base_inventario.html' %}
+{% load static %}
+
+{% block contenido %}
+
+<div class="content-wrapper">
+  <!-- Content Header (Page header) -->
+  <section class="content-header">
+    <div class="container-fluid">
+      <div class="row mb-2">
+        <div class="col-sm-6">
+          <h1>Proveedor</h1>
+        </div>
+      </div>
+    </div><!-- /.container-fluid -->
+  </section>
+
+  <!-- Main content -->
+  <section class="content">
+    <div class="container-fluid">
+      <div class="row">
+        <!-- left column -->
+        <div class="col-md-12">
+          <!-- general form elements -->
+          <div class="card card-primary">
+            <div class="card-header">
+              <h3 class="card-title">Registrar proveedor</h3>
+            </div>
+            <!-- /.card-header -->
+            <!-- form start -->
+            <form method="POST" action="{% url 'registrar_proveedor' %}">
+              {% csrf_token %}
+              <div class="card-body">
+                <div class="row">
+                  <div class="col-3">
+                    <label>RIF</label>
+                    <input type="text" class="form-control" name="rif" placeholder="RIF" required autofocus>
+                  </div>
+                  <div class="col-3">
+                    <label>Nombre y apellido</label>
+                    <input type="text" class="form-control" name="nombre" placeholder="Nombre" required>
+                  </div>
+                  <div class="col-3">
+                    <label>Correo electronico</label>
+                    <input type="email" class="form-control" name="email" placeholder="Correo electronico" required>
+                  </div>
+                </div>
+              </div>
+              <!-- /.card-body -->
+              <div class="card-footer">
+                <a href="{% url 'listar_proveedores' %}" class="btn btn-danger">Cancelar</a>
+                <button type="submit" class="btn btn-primary">Registrar proveedor</button>
+              </div>
+            </form>
+          </div>
+          <!-- /.card -->
+        </div>
+      </div>
+      <!-- /.row -->
+    </div><!-- /.container-fluid -->
+  </section>
+  <!-- /.content -->
+</div>
+
+{% endblock %}

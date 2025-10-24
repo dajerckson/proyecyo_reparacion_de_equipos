@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
-class CalendarioConfig(AppConfig):
+
+class ProveedorConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'calendario'
-    verbose_name = 'Calendario'
+    name = 'proveedor'

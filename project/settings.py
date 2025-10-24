@@ -51,7 +51,8 @@ INSTALLED_APPS = [
     'cliente.apps.ClienteConfig',
     'consulta.apps.ConsultaConfig',
     'correo.apps.CorreoConfig',  
-    'calendario.apps.CalendarioConfig',
+    'finanzas.apps.FinanzasConfig',
+    'proveedor.apps.ProveedorConfig',
 
 ]
 

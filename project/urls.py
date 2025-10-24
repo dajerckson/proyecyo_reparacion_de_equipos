@@ -30,7 +30,7 @@ urlpatterns = [
     path('cliente/', include('cliente.urls')),
     path('consulta/', include('consulta.urls')),
     path('correo/', include('correo.urls')),  # Nueva ruta
-
-    path('calendario/', include('calendario.urls')),  # Nueva ruta
+    path('finanzas/', include('finanzas.urls')),  # Nueva ruta
+    path('proveedor/', include('proveedor.urls')),
 ]
 

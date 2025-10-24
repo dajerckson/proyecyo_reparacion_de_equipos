@@ -33,7 +33,6 @@ class TasaCambio(models.Model):
         ('TRY', 'Lira Turca'),
         ('RUB', 'Rublo Ruso'),
         ('USD', 'Dólar Estadounidense'),
-        ('PETRO', 'PETRO'),
     ]
     
     moneda = models.CharField(max_length=10, choices=MONEDA_CHOICES, unique=True)

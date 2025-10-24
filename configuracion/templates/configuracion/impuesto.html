@@ -27,47 +27,51 @@
               <h3 class="card-title">Impuesto</h3>
             </div>
             <!-- /.card-header -->
-            {% for impuesto in impuestos %}
             <!-- form start -->
             <form method="POST" action="{% url 'actualizar_impuesto' %}">
               {% csrf_token %}
               <div class="card-body">
                 <div class="row">
-                  {% if impuesto.is_active %}
-                  <div class="col-3">
-                    <label>IVA</label>
-                    <input type="text" class="form-control" name="iva" value="{{ impuesto.iva }}" placeholder="IVA" required autofocus>
-                  </div>
-                  <div class="col-3">
-                    <label>Valor</label>
-                    <input type="number" step="any" class="form-control" name="valor" value="{{ impuesto.valor }}" placeholder="{{impuesto.valor}}" required>
-                  </div>
-                  {% else %}
-                  <div class="col-3">
-                    <label>IVA</label>
-                    <input type="text" class="form-control" value="{{ impuesto.iva }}" placeholder="IVA" disabled>
-                  </div>
-                  <div class="col-3">
-                    <label>Valor</label>
-                    <input type="number" class="form-control" value="{{ impuesto.valor }}" placeholder="{{impuesto.valor}}" disabled>
+                  {% for impuesto in impuestos %}
+                    {% if impuesto.is_active %}
+                    <div class="col-3">
+                      <label>IVA</label>
+                      <input type="text" class="form-control" name="iva" value="{{ impuesto.iva }}" placeholder="IVA" required autofocus>
+                    </div>
+                    <div class="col-3">
+                      <label>Valor</label>
+                      <input type="number" step="any" class="form-control" name="valor" placeholder="{{impuesto.valor}}" required>
+                    </div>
+                        </div>
+                      </div>
+                    {% elif not impuesto.is_active %}
+                      <div class="col-3">
+                        <label>IVA</label>
+                        <input type="text" class="form-control"  placeholder="IVA" disabled>
+                      </div>
+                      <div class="col-3">
+                        <label>Valor</label>
+                        <input type="number" class="form-control" placeholder="{{impuesto.valor}}" disabled>
+                      </div>
+                    </div>
                   </div>
                   {% endif %}
-                </div>
+                  
+                  <!-- /.card-body -->
+                  {% if impuesto.is_active %}
+                  <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">Actualizar</button>
+                    <a href="{% url 'desactivar_impuesto' %}" class="btn btn-danger">Desactivar</a>
+                  </div>
+                  {% elif not impuesto.is_active %}
+                  <div class="card-footer">
+                    <a href="{% url 'activar_impuesto' %}" class="btn btn-primary">Activar</a>
+                  </div>
+                  {% endif %}
+                </form>
+                {% endfor %}
               </div>
-              <!-- /.card-body -->
-              
-              <div class="card-footer">
-                {% if impuesto.is_active %}
-                <button type="submit" class="btn btn-primary">Actualizar</button>
-                <a href="{% url 'desactivar_impuesto' %}" class="btn btn-danger">Desactivar</a>
-                {% else %}
-                <a href="{% url 'activar_impuesto' %}" class="btn btn-primary">Activar</a>
-                {% endif %}
-              </div>
-            </form>
-            {% endfor %}
-          </div>
-          <!-- /.card -->
+              <!-- /.card -->
         </div>
       </div>
       <!-- /.row -->

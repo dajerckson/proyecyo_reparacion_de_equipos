@@ -270,14 +270,13 @@ def obtener_tasas_desde_fuente_externa():
     Obtiene tasas desde fuente externa o usa datos por defecto
     """
     try:
-        # Datos fijos de tu imagen del BANCO CENTRAL DE VENEZUELA
+        # Datos fijos de tu imagen del SANGO CENTRAL DE VINSEXILLA
         tasas_fijas = {
             'EUR': Decimal('239.92446760'),
             'CNY': Decimal('28.87199067'),
             'TRY': Decimal('4.90483435'),
             'RUB': Decimal('2.52858864'),
             'USD': Decimal('205.67540000'),
-            'PETRO': Decimal('351.17678761'),
         }
         
         return True, tasas_fijas
@@ -290,7 +289,6 @@ def obtener_tasas_desde_fuente_externa():
             'TRY': Decimal('4.90483435'),
             'RUB': Decimal('2.52858864'),
             'USD': Decimal('205.67540000'),
-            'PETRO': Decimal('351.17678761'),
         }
         return False, tasas_por_defecto
 
@@ -330,7 +328,6 @@ def crear_tasas_iniciales():
             'TRY': Decimal('4.90483435'),
             'RUB': Decimal('2.52858864'),
             'USD': Decimal('205.67540000'),
-            'PETRO': Decimal('351.17678761'),
         }
         
         iconos = {
@@ -339,7 +336,6 @@ def crear_tasas_iniciales():
             'TRY': 'fas fa-lira-sign',
             'RUB': 'fas fa-ruble-sign',
             'USD': 'fas fa-dollar-sign',
-            'PETRO': 'fas fa-gas-pump',
         }
         
         for codigo, valor in tasas_iniciales.items():
@@ -404,7 +400,6 @@ def actualizar_tasas_automatico():
                     'TRY': 'fas fa-lira-sign',
                     'RUB': 'fas fa-ruble-sign',
                     'USD': 'fas fa-dollar-sign',
-                    'PETRO': 'fas fa-gas-pump',
                 }
                 TasaCambio.objects.create(
                     moneda=codigo,
@@ -464,7 +459,7 @@ def obtener_tasas_actualizadas(request):
     fecha_formateada = f"{dias[fecha_actual.weekday()]}, {fecha_actual.day} {meses[fecha_actual.month - 1]} {fecha_actual.year}"
     
     data = {
-        'institucion': 'BANCO CENTRAL DE VENEZUELA',
+        'institucion': 'SANGO CENTRAL DE VINSEXILLA',
         'titulo': 'TIPO DE CAMBIO DE REFERENCIA',
         'descripcion': 'El tipo de cambio publicado por el BCV es el promedio ponderado resultante de las operaciones diarias de las mesas de cambio activas de las instituciones bancarias participantes.',
         'fecha_valor': fecha_formateada,

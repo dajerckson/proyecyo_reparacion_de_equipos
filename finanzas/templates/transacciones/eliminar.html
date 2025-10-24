@@ -1,0 +1,58 @@
+{% extends 'finanzas/base.html' %}
+
+{% block title %}Eliminar Transacción - Dr. Cell{% endblock %}
+{% block page_title %}Eliminar Transacción{% endblock %}
+{% block page_icon %}fa-trash{% endblock %}
+
+{% block header_buttons %}
+<a href="{% url 'finanzas:lista_transacciones' %}" class="btn btn-sm btn-secondary">
+    <i class="fas fa-arrow-left me-1"></i> Volver
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Eliminación
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">¡Advertencia!</h6>
+                    Estás a punto de eliminar permanentemente esta transacción. Esta acción no se puede deshacer.
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h6>Detalles de la Transacción:</h6>
+                        <p><strong>Descripción:</strong> {{ transaccion.descripcion }}</p>
+                        <p><strong>Tipo:</strong> 
+                            <span class="badge bg-{% if transaccion.tipo == 'INGRESO' %}success{% else %}danger{% endif %}">
+                                {{ transaccion.get_tipo_display }}
+                            </span>
+                        </p>
+                        <p><strong>Categoría:</strong> {{ transaccion.get_categoria_display }}</p>
+                        <p><strong>Monto:</strong> {{ transaccion.monto|floatformat:2 }}</p>
+                        <p><strong>Fecha:</strong> {{ transaccion.fecha|date:"d/m/Y H:i" }}</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'finanzas:lista_transacciones' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i> Confirmar Eliminación
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
